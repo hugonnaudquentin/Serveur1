@@ -1,9 +1,10 @@
 // panier.js
 document.addEventListener('DOMContentLoaded', () => {
+  applyLang();
   updateCartBadge();
   renderCart();
   document.getElementById('checkout-btn').addEventListener('click', () => {
-    alert('🎉 Commande passée ! Merci pour votre achat.');
+    alert(t('cart.ordered'));
     cart = [];
     saveCart();
     renderCart();
@@ -14,26 +15,28 @@ document.addEventListener('DOMContentLoaded', () => {
 function renderCart() {
   const container = document.getElementById('cart-items');
   if (!cart.length) {
-    container.innerHTML = `<div class="empty-cart"><p>Votre panier est vide.</p><a href="catalogue.html" class="btn-primary" style="display:inline-flex">Voir le catalogue</a></div>`;
+    container.innerHTML = `<div class="empty-cart"><p>${t('cart.empty')}</p><a href="catalogue.html" class="btn-primary" style="display:inline-flex">${t('cart.view')}</a></div>`;
     updateTotals(0);
     return;
   }
-  container.innerHTML = cart.map(item => `
+  container.innerHTML = cart.map(item => {
+    const lang = item.lang || 'FR';
+    return `
     <div class="cart-line">
       <div class="cart-emoji">${item.emoji}</div>
       <div class="cart-line-info">
-        <h3>${item.name}</h3>
+        <h3>${item.name} <span class="lang-badge-cart">${lang}</span></h3>
         <p>${item.category}</p>
       </div>
       <div class="cart-line-qty">
-        <button onclick="updateQty(${item.id}, -1)">−</button>
+        <button onclick="updateQty(${item.id},'${lang}',-1)">−</button>
         <span>${item.qty}</span>
-        <button onclick="updateQty(${item.id}, 1)">+</button>
+        <button onclick="updateQty(${item.id},'${lang}',1)">+</button>
       </div>
-      <span class="cart-line-price">${(item.price * item.qty).toFixed(0)} €</span>
-      <button class="remove-btn" onclick="removeItem(${item.id})" aria-label="Supprimer">✕</button>
-    </div>
-  `).join('');
+      <span class="cart-line-price">${(item.price * item.qty).toFixed(2).replace('.',',')} €</span>
+      <button class="remove-btn" onclick="removeItem(${item.id},'${lang}')" aria-label="Supprimer">✕</button>
+    </div>`;
+  }).join('');
   const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
   updateTotals(subtotal);
 }
@@ -45,8 +48,8 @@ function updateTotals(subtotal) {
   document.getElementById('total').textContent = (subtotal + shipping).toFixed(0) + ' €';
 }
 
-function updateQty(id, delta) {
-  const item = cart.find(i => i.id === id);
+function updateQty(id, lang, delta) {
+  const item = cart.find(i => i.id === id && (i.lang || 'FR') === lang);
   if (!item) return;
   item.qty = Math.max(1, item.qty + delta);
   saveCart();
@@ -54,8 +57,8 @@ function updateQty(id, delta) {
   updateCartBadge();
 }
 
-function removeItem(id) {
-  cart = cart.filter(i => i.id !== id);
+function removeItem(id, lang) {
+  cart = cart.filter(i => !(i.id === id && (i.lang || 'FR') === lang));
   saveCart();
   renderCart();
   updateCartBadge();

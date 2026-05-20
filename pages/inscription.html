@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Créer un compte — LiveShop</title>
+  <link rel="stylesheet" href="../css/reset.css" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/auth.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="../index.html" class="logo">Live<span>Shop</span></a>
+      <ul class="nav-links">
+        <li><a href="../index.html" data-i18n="nav.home">Accueil</a></li>
+        <li><a href="catalogue.html" data-i18n="nav.catalogue">Catalogue</a></li>
+        <li><a href="live.html" data-i18n="nav.lives">Lives</a></li>
+        <li><a href="panier.html"><span data-i18n="nav.cart">Panier</span> <span class="cart-count">0</span></a></li>
+        <li id="nav-login-li"><a href="connexion.html" data-i18n="nav.login">Se connecter</a></li>
+        <li id="nav-account-li" style="display:none"><a href="compte.html" data-i18n="nav.account">Mon compte</a></li>
+      </ul>
+      <span class="nav-welcome" id="nav-welcome"></span>
+      <div class="lang-flags">
+        <button class="flag-btn" id="flag-fr" onclick="setLang('fr')" title="Français"><span class="flag-icon flag-fr-icon"></span></button>
+        <button class="flag-btn" id="flag-en" onclick="setLang('en')" title="English"><span class="flag-icon flag-us-icon"></span></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="auth-page">
+    <div class="auth-card">
+      <a href="../index.html" class="auth-logo">Live<span>Shop</span></a>
+
+      <h1 class="auth-title">Créer un compte</h1>
+      <p class="auth-subtitle" id="auth-subtitle">Rejoignez la communauté LiveShop</p>
+
+      <div class="auth-error" id="auth-error"></div>
+
+      <form id="register-form" novalidate>
+
+        <!-- Identifiants -->
+        <div class="auth-field">
+          <label>Adresse e-mail</label>
+          <input type="email" id="input-email" placeholder="votre@email.com" autocomplete="email" required />
+        </div>
+        <div class="auth-grid">
+          <div class="auth-field">
+            <label>Mot de passe</label>
+            <input type="password" id="input-password" placeholder="••••••••" autocomplete="new-password" required />
+          </div>
+          <div class="auth-field">
+            <label>Confirmer</label>
+            <input type="password" id="input-confirm" placeholder="••••••••" autocomplete="new-password" required />
+          </div>
+        </div>
+
+        <div class="auth-sep"></div>
+
+        <!-- Profil -->
+        <div class="auth-field">
+          <label>Pseudo <span style="color:var(--accent)">*</span></label>
+          <input type="text" id="input-pseudo" placeholder="Votre pseudo de chat" required />
+          <span class="field-hint">Affiché dans le chat des lives</span>
+        </div>
+        <button type="submit" class="btn-primary auth-submit">Créer mon compte</button>
+      </form>
+
+      <div class="auth-alt">
+        Déjà un compte ?
+        <a href="connexion.html">Se connecter</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/i18n.js"></script>
+  <script src="../js/data.js"></script>
+  <script src="../js/inscription.js"></script>
+</body>
+</html>

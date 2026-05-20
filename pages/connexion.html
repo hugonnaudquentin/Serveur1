@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Connexion — LiveShop</title>
+  <link rel="stylesheet" href="../css/reset.css" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/auth.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="../index.html" class="logo">Live<span>Shop</span></a>
+      <ul class="nav-links">
+        <li><a href="../index.html" data-i18n="nav.home">Accueil</a></li>
+        <li><a href="catalogue.html" data-i18n="nav.catalogue">Catalogue</a></li>
+        <li><a href="live.html" data-i18n="nav.lives">Lives</a></li>
+        <li><a href="panier.html"><span data-i18n="nav.cart">Panier</span> <span class="cart-count">0</span></a></li>
+        <li id="nav-login-li" class="active"><a href="connexion.html" data-i18n="nav.login">Se connecter</a></li>
+        <li id="nav-account-li" style="display:none"><a href="compte.html" data-i18n="nav.account">Mon compte</a></li>
+      </ul>
+      <span class="nav-welcome" id="nav-welcome"></span>
+      <div class="lang-flags">
+        <button class="flag-btn" id="flag-fr" onclick="setLang('fr')" title="Français"><span class="flag-icon flag-fr-icon"></span></button>
+        <button class="flag-btn" id="flag-en" onclick="setLang('en')" title="English"><span class="flag-icon flag-us-icon"></span></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="auth-page">
+    <div class="auth-card">
+      <a href="../index.html" class="auth-logo">Live<span>Shop</span></a>
+
+      <h1 class="auth-title">Connexion</h1>
+      <p class="auth-subtitle">Accédez à votre espace LiveShop</p>
+
+      <div class="auth-error" id="auth-error"></div>
+
+      <form id="login-form" novalidate>
+        <div class="auth-field">
+          <label>Adresse e-mail</label>
+          <input type="email" id="input-email" placeholder="votre@email.com" autocomplete="email" required />
+        </div>
+        <div class="auth-field">
+          <label>Mot de passe</label>
+          <input type="password" id="input-password" placeholder="••••••••" autocomplete="current-password" required />
+        </div>
+        <button type="submit" class="btn-primary auth-submit">Se connecter</button>
+      </form>
+
+      <div class="auth-alt">
+        Pas encore de compte ?
+        <a href="inscription.html" id="register-link">Créer un compte</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/i18n.js"></script>
+  <script src="../js/data.js"></script>
+  <script src="../js/connexion.js"></script>
+</body>
+</html>

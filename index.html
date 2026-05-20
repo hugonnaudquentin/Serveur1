@@ -16,11 +16,18 @@
     <div class="nav-inner">
       <a href="index.html" class="logo">Live<span>Shop</span></a>
       <ul class="nav-links">
-        <li><a href="index.html" class="active">Accueil</a></li>
-        <li><a href="pages/catalogue.html">Catalogue</a></li>
-        <li><a href="pages/live.html">Lives</a></li>
-        <li><a href="pages/panier.html">Panier <span class="cart-count">3</span></a></li>
+        <li><a href="index.html" class="active" data-i18n="nav.home">Accueil</a></li>
+        <li><a href="pages/catalogue.html" data-i18n="nav.catalogue">Catalogue</a></li>
+        <li><a href="pages/live.html" data-i18n="nav.lives">Lives</a></li>
+        <li><a href="pages/panier.html"><span data-i18n="nav.cart">Panier</span> <span class="cart-count">0</span></a></li>
+        <li id="nav-login-li"><a href="pages/connexion.html" data-i18n="nav.login">Se connecter</a></li>
+        <li id="nav-account-li" style="display:none"><a href="pages/compte.html" data-i18n="nav.account">Mon compte</a></li>
       </ul>
+      <span class="nav-welcome" id="nav-welcome"></span>
+      <div class="lang-flags">
+        <button class="flag-btn" id="flag-fr" onclick="setLang('fr')" title="Français"><span class="flag-icon flag-fr-icon"></span></button>
+        <button class="flag-btn" id="flag-en" onclick="setLang('en')" title="English"><span class="flag-icon flag-us-icon"></span></button>
+      </div>
     </div>
   </nav>
 
@@ -28,10 +35,10 @@
   <section class="hero">
     <div class="hero-inner">
       <div class="hero-text">
-        <span class="hero-tag">🔴 3 lives en ce moment</span>
-        <h1>Le shopping<br><em>vivant</em></h1>
-        <p>Découvrez les produits en vidéo en direct, posez vos questions, commandez en un clic.</p>
-        <a href="pages/live.html" class="btn-primary">Rejoindre un live</a>
+        <span class="hero-tag" data-i18n="hero.tag">🔴 3 lives en ce moment</span>
+        <h1><span data-i18n="hero.line1">Le shopping</span><br><em data-i18n="hero.em">vivant</em></h1>
+        <p data-i18n="hero.desc">Découvrez les produits en vidéo en direct, posez vos questions, commandez en un clic.</p>
+        <a href="pages/live.html" class="btn-primary" data-i18n="hero.cta">Rejoindre un live</a>
       </div>
       <div class="hero-video-frame">
         <div class="fake-player">
@@ -40,10 +47,10 @@
             <div class="viewers-count">👁 1 248</div>
           </div>
           <div class="product-float">
-            <span class="pf-emoji">👟</span>
+            <span class="pf-emoji">⚡</span>
             <div>
-              <p>Sneaker Air Pro</p>
-              <strong>79 €</strong>
+              <p>Pokémon 151</p>
+              <strong>4,90 €</strong>
             </div>
           </div>
         </div>
@@ -55,8 +62,8 @@
   <section class="section">
     <div class="container">
       <div class="section-header">
-        <h2>Lives en cours</h2>
-        <a href="pages/live.html" class="link-more">Voir tous →</a>
+        <h2 data-i18n="home.lives">Lives en cours</h2>
+        <a href="pages/live.html" class="link-more" data-i18n="home.lives.more">Voir tous →</a>
       </div>
       <div class="lives-grid" id="lives-grid"></div>
     </div>
@@ -66,17 +73,18 @@
   <section class="section bg-alt">
     <div class="container">
       <div class="section-header">
-        <h2>Produits tendance</h2>
-        <a href="pages/catalogue.html" class="link-more">Catalogue complet →</a>
+        <h2 data-i18n="home.products">Produits tendance</h2>
+        <a href="pages/catalogue.html" class="link-more" data-i18n="home.products.more">Catalogue complet →</a>
       </div>
       <div class="products-grid" id="products-grid"></div>
     </div>
   </section>
 
   <footer class="footer">
-    <p>© 2026 LiveShop — Tous droits réservés</p>
+    <p data-i18n="footer">© 2026 LiveShop — Tous droits réservés</p>
   </footer>
 
+  <script src="js/i18n.js"></script>
   <script src="js/data.js"></script>
   <script src="js/main.js"></script>
 </body>

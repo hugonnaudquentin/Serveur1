@@ -51,6 +51,72 @@ body {
 }
 .logo span { color: var(--accent); }
 .nav-links { display: flex; gap: 32px; }
+.lang-flags {
+  display: flex;
+  gap: 6px;
+  margin-left: 20px;
+  align-items: center;
+  flex-shrink: 0;
+}
+.flag-btn {
+  background: none;
+  border: 2px solid transparent !important;
+  border-radius: 5px;
+  cursor: pointer;
+  padding: 3px;
+  opacity: 0.35;
+  transition: opacity 0.2s, border-color 0.2s, transform 0.15s;
+  display: flex;
+  align-items: center;
+}
+.flag-btn:hover  { opacity: 0.75; transform: scale(1.1); }
+.flag-btn.active { opacity: 1 !important; border-color: rgba(255,255,255,0.35) !important; transform: scale(1.08); }
+
+/* ---- DRAPEAUX CSS ---- */
+.flag-icon {
+  display: block;
+  width: 26px;
+  height: 18px;
+  border-radius: 2px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.5);
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+}
+/* France : bleu | blanc | rouge (vertical) */
+.flag-fr-icon {
+  background: linear-gradient(to right,
+    #002395 0 33.33%,
+    #ffffff 33.33% 66.67%,
+    #ED2939 66.67% 100%
+  );
+}
+/* USA : bandes rouge/blanc + canton bleu */
+.flag-us-icon {
+  background: repeating-linear-gradient(to bottom,
+    #B22234 0%,   #B22234 7.7%,
+    #ffffff 7.7%, #ffffff 15.4%,
+    #B22234 15.4%,#B22234 23.1%,
+    #ffffff 23.1%,#ffffff 30.8%,
+    #B22234 30.8%,#B22234 38.5%,
+    #ffffff 38.5%,#ffffff 46.2%,
+    #B22234 46.2%,#B22234 53.8%,
+    #ffffff 53.8%,#ffffff 61.5%,
+    #B22234 61.5%,#B22234 69.2%,
+    #ffffff 69.2%,#ffffff 76.9%,
+    #B22234 76.9%,#B22234 84.6%,
+    #ffffff 84.6%,#ffffff 92.3%,
+    #B22234 92.3%,#B22234 100%
+  );
+}
+.flag-us-icon::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 42%;
+  height: 53.8%;
+  background: #3C3B6E;
+}
 .nav-links a {
   font-size: 14px;
   color: var(--text-muted);
@@ -59,6 +125,19 @@ body {
 }
 .nav-links a:hover,
 .nav-links a.active { color: var(--text); }
+.nav-welcome {
+  font-size: 12px;
+  font-weight: 500;
+  color: #c084fc;
+  background: rgba(168,85,247,0.10);
+  border: 1px solid rgba(168,85,247,0.22);
+  border-radius: 20px;
+  padding: 4px 12px;
+  white-space: nowrap;
+  display: none;
+  margin-right: 8px;
+  flex-shrink: 0;
+}
 .cart-count {
   background: var(--accent);
   color: #fff;
@@ -282,6 +361,24 @@ body {
   justify-content: center;
   font-size: 52px;
   background: rgba(255,255,255,0.03);
+  overflow: hidden;
+  position: relative;
+}
+.product-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+  display: block;
+}
+.product-card:hover .product-img img { transform: scale(1.06); }
+.product-emoji {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-size: 52px;
 }
 .product-body { padding: 12px; }
 .product-body h3 { font-size: 14px; font-weight: 500; margin-bottom: 6px; }
@@ -296,6 +393,78 @@ body {
   padding: 2px 7px;
   border-radius: 20px;
   border: 1px solid rgba(168,85,247,0.25);
+}
+
+/* ---- GAME BADGE ---- */
+.game-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 20px;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+
+/* ---- SELECT LANGUE LIVE ---- */
+.lang-select {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  margin: 8px 0;
+  outline: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 30px;
+}
+.lang-select:focus { border-color: var(--accent2); }
+.lang-select option { background: #1a1a2e; color: var(--text); }
+
+/* ---- LANG BOOSTER (FR / EN) ---- */
+.lang-selector {
+  display: flex;
+  gap: 5px;
+  margin: 8px 0 4px;
+}
+.lang-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  background: transparent;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.lang-pill:hover  { border-color: rgba(255,255,255,0.25); color: var(--text); }
+.lang-pill.active { background: var(--accent2); color: #fff; border-color: var(--accent2); }
+
+/* Carte catalogue cliquable */
+.product-card--link { cursor: pointer; }
+
+/* Badge langue dans le panier */
+.lang-badge-cart {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(168,85,247,0.15);
+  color: #c084fc;
+  border: 1px solid rgba(168,85,247,0.25);
+  vertical-align: middle;
+  margin-left: 6px;
+  letter-spacing: 0.04em;
 }
 
 /* ---- FOOTER ---- */
