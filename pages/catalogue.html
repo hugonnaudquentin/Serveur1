@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catalogue — LiveShop</title>
+  <link rel="stylesheet" href="../css/reset.css" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/catalogue.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="../index.html" class="logo">Live<span>Shop</span></a>
+      <ul class="nav-links">
+        <li><a href="../index.html">Accueil</a></li>
+        <li><a href="catalogue.html" class="active">Catalogue</a></li>
+        <li><a href="live.html">Lives</a></li>
+        <li><a href="panier.html">Panier <span class="cart-count">0</span></a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="catalogue-layout">
+    <!-- FILTRES -->
+    <aside class="filters-panel">
+      <h2>Filtres</h2>
+      <div class="filter-group">
+        <h3>Catégorie</h3>
+        <label><input type="checkbox" value="Vêtements" onchange="applyFilters()"> Vêtements</label>
+        <label><input type="checkbox" value="Chaussures" onchange="applyFilters()"> Chaussures</label>
+        <label><input type="checkbox" value="Sacs" onchange="applyFilters()"> Sacs</label>
+        <label><input type="checkbox" value="Accessoires" onchange="applyFilters()"> Accessoires</label>
+        <label><input type="checkbox" value="Montres" onchange="applyFilters()"> Montres</label>
+      </div>
+      <div class="filter-group">
+        <h3>Prix max</h3>
+        <input type="range" min="10" max="250" value="250" id="price-range" oninput="updatePriceLabel()" onchange="applyFilters()" />
+        <span id="price-label">250 €</span>
+      </div>
+      <div class="filter-group">
+        <h3>Promotions</h3>
+        <label><input type="checkbox" id="promo-only" onchange="applyFilters()"> En promo seulement</label>
+      </div>
+    </aside>
+
+    <!-- PRODUITS -->
+    <main class="catalogue-main">
+      <div class="catalogue-header">
+        <h1>Catalogue</h1>
+        <span id="count-label">8 produits</span>
+      </div>
+      <div class="products-grid" id="catalogue-grid"></div>
+    </main>
+  </div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/catalogue.js"></script>
+</body>
+</html>

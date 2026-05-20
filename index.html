@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LiveShop — Shopping en direct</title>
+  <link rel="stylesheet" href="css/reset.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="logo">Live<span>Shop</span></a>
+      <ul class="nav-links">
+        <li><a href="index.html" class="active">Accueil</a></li>
+        <li><a href="pages/catalogue.html">Catalogue</a></li>
+        <li><a href="pages/live.html">Lives</a></li>
+        <li><a href="pages/panier.html">Panier <span class="cart-count">3</span></a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-text">
+        <span class="hero-tag">🔴 3 lives en ce moment</span>
+        <h1>Le shopping<br><em>vivant</em></h1>
+        <p>Découvrez les produits en vidéo en direct, posez vos questions, commandez en un clic.</p>
+        <a href="pages/live.html" class="btn-primary">Rejoindre un live</a>
+      </div>
+      <div class="hero-video-frame">
+        <div class="fake-player">
+          <div class="fake-screen">
+            <span class="live-badge">EN DIRECT</span>
+            <div class="viewers-count">👁 1 248</div>
+          </div>
+          <div class="product-float">
+            <span class="pf-emoji">👟</span>
+            <div>
+              <p>Sneaker Air Pro</p>
+              <strong>79 €</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVES EN COURS -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Lives en cours</h2>
+        <a href="pages/live.html" class="link-more">Voir tous →</a>
+      </div>
+      <div class="lives-grid" id="lives-grid"></div>
+    </div>
+  </section>
+
+  <!-- PRODUITS TENDANCE -->
+  <section class="section bg-alt">
+    <div class="container">
+      <div class="section-header">
+        <h2>Produits tendance</h2>
+        <a href="pages/catalogue.html" class="link-more">Catalogue complet →</a>
+      </div>
+      <div class="products-grid" id="products-grid"></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>© 2026 LiveShop — Tous droits réservés</p>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

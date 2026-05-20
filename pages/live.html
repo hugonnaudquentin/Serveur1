@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live — LiveShop</title>
+  <link rel="stylesheet" href="../css/reset.css" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/live.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="../index.html" class="logo">Live<span>Shop</span></a>
+      <ul class="nav-links">
+        <li><a href="../index.html">Accueil</a></li>
+        <li><a href="catalogue.html">Catalogue</a></li>
+        <li><a href="live.html" class="active">Lives</a></li>
+        <li><a href="panier.html">Panier <span class="cart-count">0</span></a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="live-layout">
+
+    <!-- COLONNE GAUCHE : player + produits -->
+    <div class="live-main">
+      <div class="player-wrap">
+        <div class="player-screen" id="player-screen">
+          <div class="player-overlay">
+            <div class="player-top">
+              <span class="live-badge">🔴 EN DIRECT</span>
+              <span class="viewers-pill" id="viewers">👁 1 248</span>
+            </div>
+            <div class="play-center">
+              <button class="play-btn" id="play-btn" aria-label="Lire">▶</button>
+            </div>
+            <div class="tagged-product" id="tagged-product">
+              <span class="tp-emoji" id="tp-emoji">👟</span>
+              <div>
+                <p id="tp-name">Sneaker Air Pro</p>
+                <strong id="tp-price">79 €</strong>
+              </div>
+              <button class="tp-add" onclick="handleTaggedAdd()">+ Panier</button>
+            </div>
+            <div class="player-controls">
+              <button class="ctrl" id="mute-btn" aria-label="Muet">🔊</button>
+              <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+              <span class="prog-time" id="prog-time">00:00</span>
+              <button class="ctrl" aria-label="Plein écran">⛶</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Produits du live -->
+      <div class="live-products-section">
+        <h2>Produits présentés</h2>
+        <div class="live-products-row" id="live-products-row"></div>
+      </div>
+    </div>
+
+    <!-- COLONNE DROITE : chat + achat -->
+    <div class="live-sidebar">
+
+      <!-- Chat -->
+      <div class="chat-panel">
+        <div class="chat-header">
+          <span>💬 Chat en direct</span>
+          <span class="live-badge" style="font-size:10px;padding:3px 8px">🔴 LIVE</span>
+        </div>
+        <div class="chat-body" id="chat-body"></div>
+        <div class="chat-input-row">
+          <input type="text" id="chat-input" placeholder="Votre message..." />
+          <button class="send-btn" id="send-btn" aria-label="Envoyer">➤</button>
+        </div>
+      </div>
+
+      <!-- Achat rapide -->
+      <div class="buy-panel">
+        <h3>Achat rapide</h3>
+        <div class="buy-item-row">
+          <span class="buy-emoji" id="buy-emoji">👟</span>
+          <div>
+            <p id="buy-name">Sneaker Air Pro</p>
+            <strong id="buy-price">79 €</strong>
+          </div>
+        </div>
+        <div class="size-row">
+          <span class="size-label">Taille</span>
+          <div class="sizes" id="sizes"></div>
+        </div>
+        <div class="qty-row">
+          <span class="size-label">Qté</span>
+          <div class="qty-ctrl">
+            <button onclick="changeQty(-1)">−</button>
+            <span id="qty-val">1</span>
+            <button onclick="changeQty(1)">+</button>
+          </div>
+        </div>
+        <button class="btn-primary" style="width:100%;justify-content:center" onclick="addCurrentToCart()">
+          Ajouter au panier
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/live.js"></script>
+</body>
+</html>

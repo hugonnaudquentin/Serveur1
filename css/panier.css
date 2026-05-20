@@ -1,0 +1,21 @@
+/* panier.css */
+.panier-layout { max-width: 1000px; margin: 0 auto; padding: 32px 24px; display: grid; grid-template-columns: 1fr 300px; gap: 32px; align-items: start; }
+.panier-main h1 { font-family: var(--font-head); font-size: 26px; font-weight: 700; margin-bottom: 20px; }
+.cart-line { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+.cart-emoji { font-size: 36px; width: 52px; text-align: center; }
+.cart-line-info { flex: 1; }
+.cart-line-info h3 { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+.cart-line-info p { font-size: 13px; color: var(--text-muted); }
+.cart-line-price { font-size: 16px; font-weight: 600; color: var(--accent); }
+.cart-line-qty { display: flex; align-items: center; gap: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.cart-line-qty button { width: 28px; height: 28px; background: rgba(255,255,255,0.05); color: var(--text); font-size: 16px; display: flex; align-items: center; justify-content: center; }
+.cart-line-qty span { width: 30px; text-align: center; font-size: 13px; }
+.remove-btn { color: var(--text-muted); font-size: 18px; padding: 4px; transition: color 0.2s; }
+.remove-btn:hover { color: var(--accent); }
+.empty-cart { text-align: center; padding: 60px 0; color: var(--text-muted); }
+.empty-cart p { font-size: 16px; margin-bottom: 16px; }
+.panier-summary { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; position: sticky; top: 80px; }
+.panier-summary h2 { font-family: var(--font-head); font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+.summary-row { display: flex; justify-content: space-between; font-size: 14px; color: var(--text-muted); padding: 8px 0; border-bottom: 1px solid var(--border); }
+.summary-row.total { font-size: 16px; font-weight: 600; color: var(--text); border: none; margin-top: 4px; }
+@media (max-width: 768px) { .panier-layout { grid-template-columns: 1fr; } .panier-summary { position: static; } }
