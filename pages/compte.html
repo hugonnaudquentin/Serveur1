@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mon Compte — LiveShop</title>
+  <link rel="stylesheet" href="../css/reset.css" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/compte.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="../index.html" class="logo">Live<span>Shop</span></a>
+      <ul class="nav-links">
+        <li><a href="../index.html" data-i18n="nav.home">Accueil</a></li>
+        <li><a href="catalogue.html" data-i18n="nav.catalogue">Catalogue</a></li>
+        <li><a href="live.html" data-i18n="nav.lives">Lives</a></li>
+        <li><a href="panier.html"><span data-i18n="nav.cart">Panier</span> <span class="cart-count">0</span></a></li>
+        <li id="nav-login-li"><a href="connexion.html" data-i18n="nav.login">Se connecter</a></li>
+        <li id="nav-account-li" style="display:none"><a href="compte.html" class="active" data-i18n="nav.account">Mon compte</a></li>
+      </ul>
+      <span class="nav-welcome" id="nav-welcome"></span>
+      <div class="lang-flags">
+        <button class="flag-btn" id="flag-fr" onclick="setLang('fr')" title="Français"><span class="flag-icon flag-fr-icon"></span></button>
+        <button class="flag-btn" id="flag-en" onclick="setLang('en')" title="English"><span class="flag-icon flag-us-icon"></span></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="compte-layout">
+
+    <!-- PROFIL HEADER -->
+    <div class="profil-header">
+      <div class="avatar" id="avatar-initials">?</div>
+      <div class="profil-info">
+        <h1 id="profil-nom">—</h1>
+        <p id="profil-fullname" class="profil-fullname-line" style="display:none"></p>
+        <p id="profil-email">—</p>
+      </div>
+      <span class="profil-badge" data-i18n="acct.member">✦ Membre</span>
+    </div>
+
+    <!-- INFORMATIONS PERSONNELLES -->
+    <div class="compte-section">
+      <h2 data-i18n="acct.h2.info">👤 Informations personnelles</h2>
+      <div class="form-grid">
+        <div class="form-group">
+          <label data-i18n="acct.firstname">Prénom</label>
+          <input type="text" id="input-prenom" data-i18n-ph="acct.fn.ph" placeholder="Votre prénom" readonly />
+        </div>
+        <div class="form-group">
+          <label data-i18n="acct.lastname">Nom</label>
+          <input type="text" id="input-nom" data-i18n-ph="acct.ln.ph" placeholder="Votre nom" readonly />
+        </div>
+        <div class="form-group">
+          <label data-i18n="acct.email">Adresse e-mail</label>
+          <div class="email-readonly" id="input-email-display">—</div>
+        </div>
+        <div class="form-group">
+          <label data-i18n="acct.phone">Téléphone</label>
+          <input type="tel" id="input-tel" data-i18n-ph="acct.tel.ph" placeholder="+33 6 00 00 00 00" readonly />
+        </div>
+        <div class="form-group form-group--full">
+          <label data-i18n="acct.pseudo">Pseudo</label>
+          <input type="text" id="input-pseudo" data-i18n-ph="acct.pseudo.ph" placeholder="Votre pseudo" readonly />
+          <small class="form-hint" data-i18n="acct.pseudo.hint">Affiché dans le chat des lives</small>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn-secondary" id="btn-edit-profile" onclick="enableEdit()" data-i18n="acct.edit">Modifier</button>
+        <button class="btn-primary"   id="btn-save-profile" onclick="saveProfile()" data-i18n="acct.save" style="display:none">Enregistrer</button>
+        <span class="save-msg" id="save-msg" data-i18n="acct.saved">✓ Modifications sauvegardées</span>
+      </div>
+    </div>
+
+    <!-- SÉCURITÉ -->
+    <div class="compte-section">
+      <h2>🔒 Sécurité</h2>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Nouveau mot de passe</label>
+          <input type="password" id="input-new-password" placeholder="Laisser vide pour conserver" />
+        </div>
+        <div class="form-group">
+          <label>Confirmer le mot de passe</label>
+          <input type="password" id="input-confirm-password" placeholder="••••••••" />
+        </div>
+      </div>
+      <p class="form-hint" id="password-error" style="color:var(--accent);display:none"></p>
+    </div>
+
+    <!-- HISTORIQUE COMMANDES -->
+    <div class="compte-section">
+      <h2 data-i18n="acct.h2.orders">📦 Mes commandes</h2>
+      <div id="orders-container"></div>
+    </div>
+
+    <!-- DÉCONNEXION -->
+    <div class="compte-section">
+      <h2 data-i18n="acct.h2.settings">⚙️ Paramètres</h2>
+      <button class="btn-danger" onclick="resetAccount()" data-i18n="acct.logout">Se déconnecter</button>
+    </div>
+
+  </div>
+
+  <script src="../js/i18n.js"></script>
+  <script src="../js/data.js"></script>
+  <script src="../js/compte.js"></script>
+</body>
+</html>

@@ -16,47 +16,53 @@
     <div class="nav-inner">
       <a href="../index.html" class="logo">Live<span>Shop</span></a>
       <ul class="nav-links">
-        <li><a href="../index.html">Accueil</a></li>
-        <li><a href="catalogue.html" class="active">Catalogue</a></li>
-        <li><a href="live.html">Lives</a></li>
-        <li><a href="panier.html">Panier <span class="cart-count">0</span></a></li>
+        <li><a href="../index.html" data-i18n="nav.home">Accueil</a></li>
+        <li><a href="catalogue.html" class="active" data-i18n="nav.catalogue">Catalogue</a></li>
+        <li><a href="live.html" data-i18n="nav.lives">Lives</a></li>
+        <li><a href="panier.html"><span data-i18n="nav.cart">Panier</span> <span class="cart-count">0</span></a></li>
+        <li id="nav-login-li"><a href="connexion.html" data-i18n="nav.login">Se connecter</a></li>
+        <li id="nav-account-li" style="display:none"><a href="compte.html" data-i18n="nav.account">Mon compte</a></li>
       </ul>
+      <span class="nav-welcome" id="nav-welcome"></span>
+      <div class="lang-flags">
+        <button class="flag-btn" id="flag-fr" onclick="setLang('fr')" title="Français"><span class="flag-icon flag-fr-icon"></span></button>
+        <button class="flag-btn" id="flag-en" onclick="setLang('en')" title="English"><span class="flag-icon flag-us-icon"></span></button>
+      </div>
     </div>
   </nav>
 
   <div class="catalogue-layout">
     <!-- FILTRES -->
     <aside class="filters-panel">
-      <h2>Filtres</h2>
+      <h2 data-i18n="cat.filters">Filtres</h2>
       <div class="filter-group">
-        <h3>Catégorie</h3>
-        <label><input type="checkbox" value="Vêtements" onchange="applyFilters()"> Vêtements</label>
-        <label><input type="checkbox" value="Chaussures" onchange="applyFilters()"> Chaussures</label>
-        <label><input type="checkbox" value="Sacs" onchange="applyFilters()"> Sacs</label>
-        <label><input type="checkbox" value="Accessoires" onchange="applyFilters()"> Accessoires</label>
-        <label><input type="checkbox" value="Montres" onchange="applyFilters()"> Montres</label>
+        <h3 data-i18n="cat.game">Jeu</h3>
+        <label><input type="checkbox" value="Pokémon" onchange="applyFilters()"> <span>Pokémon</span></label>
+        <label><input type="checkbox" value="One Piece" onchange="applyFilters()"> <span>One Piece</span></label>
+        <label><input type="checkbox" value="Magic" onchange="applyFilters()"> <span>Magic</span></label>
       </div>
       <div class="filter-group">
-        <h3>Prix max</h3>
-        <input type="range" min="10" max="250" value="250" id="price-range" oninput="updatePriceLabel()" onchange="applyFilters()" />
-        <span id="price-label">250 €</span>
+        <h3 data-i18n="cat.maxprice">Prix max</h3>
+        <input type="range" min="1" max="15" value="15" step="0.5" id="price-range" oninput="updatePriceLabel()" onchange="applyFilters()" />
+        <span id="price-label">15 €</span>
       </div>
       <div class="filter-group">
-        <h3>Promotions</h3>
-        <label><input type="checkbox" id="promo-only" onchange="applyFilters()"> En promo seulement</label>
+        <h3 data-i18n="cat.promos">Promotions</h3>
+        <label><input type="checkbox" id="promo-only" onchange="applyFilters()"> <span data-i18n="cat.promo_only">En promo seulement</span></label>
       </div>
     </aside>
 
     <!-- PRODUITS -->
     <main class="catalogue-main">
       <div class="catalogue-header">
-        <h1>Catalogue</h1>
-        <span id="count-label">8 produits</span>
+        <h1 data-i18n="cat.h1">Catalogue</h1>
+        <span id="count-label">19 produits</span>
       </div>
       <div class="products-grid" id="catalogue-grid"></div>
     </main>
   </div>
 
+  <script src="../js/i18n.js"></script>
   <script src="../js/data.js"></script>
   <script src="../js/catalogue.js"></script>
 </body>

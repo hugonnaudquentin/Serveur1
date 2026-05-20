@@ -16,35 +16,47 @@
     <div class="nav-inner">
       <a href="../index.html" class="logo">Live<span>Shop</span></a>
       <ul class="nav-links">
-        <li><a href="../index.html">Accueil</a></li>
-        <li><a href="catalogue.html">Catalogue</a></li>
-        <li><a href="live.html" class="active">Lives</a></li>
-        <li><a href="panier.html">Panier <span class="cart-count">0</span></a></li>
+        <li><a href="../index.html" data-i18n="nav.home">Accueil</a></li>
+        <li><a href="catalogue.html" data-i18n="nav.catalogue">Catalogue</a></li>
+        <li><a href="live.html" class="active" data-i18n="nav.lives">Lives</a></li>
+        <li><a href="panier.html"><span data-i18n="nav.cart">Panier</span> <span class="cart-count">0</span></a></li>
+        <li id="nav-login-li"><a href="connexion.html" data-i18n="nav.login">Se connecter</a></li>
+        <li id="nav-account-li" style="display:none"><a href="compte.html" data-i18n="nav.account">Mon compte</a></li>
       </ul>
+      <span class="nav-welcome" id="nav-welcome"></span>
+      <div class="lang-flags">
+        <button class="flag-btn" id="flag-fr" onclick="setLang('fr')" title="Français"><span class="flag-icon flag-fr-icon"></span></button>
+        <button class="flag-btn" id="flag-en" onclick="setLang('en')" title="English"><span class="flag-icon flag-us-icon"></span></button>
+      </div>
     </div>
   </nav>
 
+  <!-- ── SÉLECTEUR DE LIVE ── -->
+  <div class="live-switcher">
+    <div class="live-switcher-inner">
+      <div class="live-tabs-row" id="live-tabs"><!-- rendu par JS --></div>
+    </div>
+  </div>
+
+  <!-- ── VUE PRINCIPALE ── -->
   <div class="live-layout">
 
-    <!-- COLONNE GAUCHE : player + produits -->
+    <!-- COLONNE GAUCHE : caméra + produits -->
     <div class="live-main">
       <div class="player-wrap">
         <div class="player-screen" id="player-screen">
+          <!-- Emoji watermark du jeu actif -->
+          <div class="player-emoji-bg" id="player-emoji-bg"></div>
           <div class="player-overlay">
             <div class="player-top">
-              <span class="live-badge">🔴 EN DIRECT</span>
-              <span class="viewers-pill" id="viewers">👁 1 248</span>
+              <div class="player-top-left">
+                <span class="live-badge">🔴 EN DIRECT</span>
+                <span class="player-host-bar" id="player-host-bar"></span>
+              </div>
+              <span class="viewers-pill" id="viewers">👁 0</span>
             </div>
             <div class="play-center">
               <button class="play-btn" id="play-btn" aria-label="Lire">▶</button>
-            </div>
-            <div class="tagged-product" id="tagged-product">
-              <span class="tp-emoji" id="tp-emoji">👟</span>
-              <div>
-                <p id="tp-name">Sneaker Air Pro</p>
-                <strong id="tp-price">79 €</strong>
-              </div>
-              <button class="tp-add" onclick="handleTaggedAdd()">+ Panier</button>
             </div>
             <div class="player-controls">
               <button class="ctrl" id="mute-btn" aria-label="Muet">🔊</button>
@@ -56,52 +68,50 @@
         </div>
       </div>
 
-      <!-- Produits du live -->
+      <!-- Produits du live actif -->
       <div class="live-products-section">
-        <h2>Produits présentés</h2>
+        <h2 data-i18n="live.products">Produits présentés</h2>
         <div class="live-products-row" id="live-products-row"></div>
       </div>
     </div>
 
-    <!-- COLONNE DROITE : chat + achat -->
+    <!-- COLONNE DROITE : chat + achat rapide -->
     <div class="live-sidebar">
 
-      <!-- Chat -->
       <div class="chat-panel">
         <div class="chat-header">
-          <span>💬 Chat en direct</span>
+          <span data-i18n="live.chat">💬 Chat en direct</span>
           <span class="live-badge" style="font-size:10px;padding:3px 8px">🔴 LIVE</span>
         </div>
         <div class="chat-body" id="chat-body"></div>
         <div class="chat-input-row">
-          <input type="text" id="chat-input" placeholder="Votre message..." />
+          <input type="text" id="chat-input" data-i18n-ph="live.chat.ph" placeholder="Votre message..." />
           <button class="send-btn" id="send-btn" aria-label="Envoyer">➤</button>
         </div>
       </div>
 
-      <!-- Achat rapide -->
       <div class="buy-panel">
-        <h3>Achat rapide</h3>
+        <h3 data-i18n="live.buy">Achat</h3>
         <div class="buy-item-row">
-          <span class="buy-emoji" id="buy-emoji">👟</span>
+          <div class="buy-img-wrap" id="buy-img-wrap"></div>
           <div>
-            <p id="buy-name">Sneaker Air Pro</p>
-            <strong id="buy-price">79 €</strong>
+            <p id="buy-name"></p>
+            <strong id="buy-price"></strong>
           </div>
         </div>
-        <div class="size-row">
-          <span class="size-label">Taille</span>
-          <div class="sizes" id="sizes"></div>
-        </div>
+        <select id="live-lang-select" class="lang-select" onchange="setLiveLangSelect(this.value)">
+          <!-- options générées par JS -->
+        </select>
         <div class="qty-row">
-          <span class="size-label">Qté</span>
+          <span class="size-label" data-i18n="live.qty">Qté</span>
           <div class="qty-ctrl">
             <button onclick="changeQty(-1)">−</button>
             <span id="qty-val">1</span>
             <button onclick="changeQty(1)">+</button>
           </div>
         </div>
-        <button class="btn-primary" style="width:100%;justify-content:center" onclick="addCurrentToCart()">
+        <button class="btn-primary" style="width:100%;justify-content:center"
+                onclick="addCurrentToCart()" data-i18n="live.add">
           Ajouter au panier
         </button>
       </div>
@@ -109,6 +119,7 @@
     </div>
   </div>
 
+  <script src="../js/i18n.js"></script>
   <script src="../js/data.js"></script>
   <script src="../js/live.js"></script>
 </body>
