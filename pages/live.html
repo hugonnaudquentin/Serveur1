@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="../css/reset.css" />
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/live.css" />
+  <link rel="stylesheet" href="../css/auth.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 </head>
@@ -19,7 +20,7 @@
         <li><a href="../index.html" data-i18n="nav.home">Accueil</a></li>
         <li><a href="catalogue.html" data-i18n="nav.catalogue">Catalogue</a></li>
         <li><a href="live.html" class="active" data-i18n="nav.lives">Lives</a></li>
-        <li><a href="panier.html"><span data-i18n="nav.cart">Panier</span> <span class="cart-count">0</span></a></li>
+        <li><a href="mescommandes.html" data-i18n="nav.cart">Mes commandes</a></li>
         <li id="nav-login-li"><a href="connexion.html" data-i18n="nav.login">Se connecter</a></li>
         <li id="nav-account-li" style="display:none"><a href="compte.html" data-i18n="nav.account">Mon compte</a></li>
       </ul>
@@ -41,8 +42,19 @@
   <!-- ── VUE PRINCIPALE ── -->
   <div class="live-layout">
 
-    <!-- COLONNE GAUCHE : caméra + produits -->
+    <!-- COLONNE 1 : file d'attente -->
+    <div class="waitlist-panel">
+      <div class="waitlist-header">
+        <span>📋 File d'attente</span>
+        <span class="waitlist-count" id="waitlist-count">0 commande</span>
+      </div>
+      <div class="waitlist-body" id="waitlist-body"></div>
+    </div>
+
+    <!-- COLONNE 2 : caméra + carousel + produits -->
     <div class="live-main">
+
+      <!-- VIDÉO -->
       <div class="player-wrap">
         <div class="player-screen" id="player-screen">
           <!-- Emoji watermark du jeu actif -->
@@ -65,6 +77,14 @@
               <button class="ctrl" aria-label="Plein écran">⛶</button>
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- Top ouvertures -->
+      <div class="top-openings-section">
+        <h2 class="top-openings-title">🏆 Top ouvertures</h2>
+        <div class="carousel-wrap">
+          <div class="carousel-track" id="carousel-track"></div>
         </div>
       </div>
 
@@ -112,10 +132,92 @@
         </div>
         <button class="btn-primary" style="width:100%;justify-content:center"
                 onclick="addCurrentToCart()" data-i18n="live.add">
-          Ajouter au panier
+          Acheter
         </button>
       </div>
 
+    </div>
+  </div>
+
+  <!-- ── MODAL CRÉER UN COMPTE ── -->
+  <div class="order-modal-overlay" id="register-modal-overlay">
+    <div class="order-modal">
+      <h2 class="order-modal-title">Créer un compte pour commander</h2>
+      <p style="font-size:13px;color:var(--text-muted);text-align:center;margin-bottom:20px">
+        Un compte est nécessaire pour passer une commande.
+      </p>
+      <div class="auth-field">
+        <label>Adresse e-mail</label>
+        <input type="email" id="reg-email" placeholder="votre@email.com" autocomplete="email" />
+      </div>
+      <div class="auth-field" style="margin-top:12px">
+        <label>Mot de passe</label>
+        <input type="password" id="reg-password" placeholder="••••••••" autocomplete="new-password" />
+      </div>
+      <p class="order-modal-error" id="reg-error"></p>
+      <div class="order-modal-actions" style="margin-top:20px">
+        <button class="btn-secondary" onclick="closeLiveModal('register-modal-overlay')">Annuler</button>
+        <button class="btn-primary"   onclick="submitLiveRegister()">Créer mon compte</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MODAL COMPLÉTER LE PROFIL ── -->
+  <div class="order-modal-overlay" id="profile-modal-overlay">
+    <div class="order-modal">
+      <h2 class="order-modal-title">Compléter votre profil</h2>
+      <p style="font-size:13px;color:var(--text-muted);text-align:center;margin-bottom:20px">
+        Les informations suivantes sont requises pour commander.
+      </p>
+      <div id="profile-modal-fields"></div>
+      <p class="order-modal-error" id="profile-error"></p>
+      <div class="order-modal-actions" style="margin-top:20px">
+        <button class="btn-secondary" onclick="closeLiveModal('profile-modal-overlay')">Annuler</button>
+        <button class="btn-primary"   onclick="submitLiveProfile()">Continuer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MODAL CONFIRMATION COMMANDE ── -->
+  <div class="order-modal-overlay" id="order-modal-overlay">
+    <div class="order-modal">
+      <h2 class="order-modal-title">Récapitulatif de la commande</h2>
+      <div class="order-modal-product">
+        <div class="order-modal-img" id="modal-img"></div>
+        <div class="order-modal-info">
+          <p class="order-modal-name" id="modal-name"></p>
+          <span class="order-modal-lang" id="modal-lang"></span>
+        </div>
+      </div>
+      <div class="order-modal-rows">
+        <div class="order-modal-row"><span>Quantité</span><strong id="modal-qty"></strong></div>
+        <div class="order-modal-row"><span>Prix unitaire</span><strong id="modal-unit-price"></strong></div>
+        <div class="order-modal-row order-modal-total"><span>Total</span><strong id="modal-total"></strong></div>
+      </div>
+      <p class="order-modal-error" id="modal-error"></p>
+      <div class="order-modal-actions">
+        <button class="btn-secondary" onclick="closeOrderModal()">Annuler</button>
+        <button class="btn-primary"   onclick="confirmOrder()">Valider la commande</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MODAL LIVRAISON ── -->
+  <div class="order-modal-overlay" id="delivery-modal-overlay">
+    <div class="order-modal">
+      <h2 class="order-modal-title" data-i18n="delivery.title">📦 Souhaitez-vous être livré ?</h2>
+      <p class="delivery-ref" id="delivery-ref"></p>
+      <div class="delivery-timer">
+        <svg viewBox="0 0 36 36" class="delivery-timer-svg">
+          <circle class="delivery-timer-bg"   cx="18" cy="18" r="15.9"/>
+          <circle class="delivery-timer-fill" cx="18" cy="18" r="15.9" id="delivery-timer-fill"/>
+        </svg>
+        <span class="delivery-timer-count" id="delivery-timer-count">20</span>
+      </div>
+      <div class="order-modal-actions" style="margin-top:8px">
+        <button class="btn-secondary" onclick="answerDelivery(false)" data-i18n="delivery.no">Non</button>
+        <button class="btn-primary"   onclick="answerDelivery(true)"  data-i18n="delivery.yes">Oui, me faire livrer</button>
+      </div>
     </div>
   </div>
 

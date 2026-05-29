@@ -16,6 +16,7 @@ function applyFilters() {
   const promoOnly = document.getElementById('promo-only').checked;
 
   let filtered = PRODUCTS.filter(p => {
+    if (p.hidden) return false;
     if (checkedGames.length && !checkedGames.includes(p.category)) return false;
     if (p.price > maxPrice) return false;
     if (promoOnly && !p.oldPrice) return false;

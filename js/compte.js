@@ -39,16 +39,20 @@ function saveUser(updatedUser) {
 
 // ── Chargement du profil ──────────────────────────────────────────────────
 
-const PROFILE_FIELDS = ['input-prenom', 'input-nom', 'input-tel', 'input-pseudo'];
+const PROFILE_FIELDS = ['input-prenom', 'input-nom', 'input-tel', 'input-pseudo', 'input-adresse', 'input-codePostal', 'input-ville', 'input-pays'];
 
 function loadProfile() {
   const user = getUser();
   if (!user) return;
 
-  document.getElementById('input-prenom').value = user.prenom || '';
-  document.getElementById('input-nom').value    = user.nom    || '';
-  document.getElementById('input-tel').value    = user.tel    || '';
-  document.getElementById('input-pseudo').value = user.pseudo || '';
+  document.getElementById('input-prenom').value     = user.prenom     || '';
+  document.getElementById('input-nom').value        = user.nom        || '';
+  document.getElementById('input-tel').value        = user.tel        || '';
+  document.getElementById('input-pseudo').value     = user.pseudo     || '';
+  document.getElementById('input-adresse').value    = user.adresse    || '';
+  document.getElementById('input-codePostal').value = user.codePostal || '';
+  document.getElementById('input-ville').value      = user.ville      || '';
+  document.getElementById('input-pays').value       = user.pays       || '';
 
   // Email en lecture seule
   const emailEl = document.getElementById('input-email-display');
@@ -124,10 +128,29 @@ function saveProfile() {
   const user = getUser();
   if (!user) return;
 
-  user.prenom = document.getElementById('input-prenom').value.trim();
-  user.nom    = document.getElementById('input-nom').value.trim();
-  user.tel    = document.getElementById('input-tel').value.trim();
-  user.pseudo = document.getElementById('input-pseudo').value.trim();
+  const newPseudo = document.getElementById('input-pseudo').value.trim();
+
+  // Vérification unicité du pseudo si modifié
+  if (newPseudo && newPseudo !== user.pseudo) {
+    const allUsers = JSON.parse(localStorage.getItem('ls_users') || '[]');
+    const taken = allUsers.some(u => u.email !== user.email && u.pseudo?.toLowerCase() === newPseudo.toLowerCase());
+    if (taken) {
+      const pwdErr = document.getElementById('password-error');
+      pwdErr.textContent   = 'Ce pseudo est déjà utilisé par un autre membre.';
+      pwdErr.style.display = '';
+      document.getElementById('input-pseudo').focus();
+      return;
+    }
+  }
+
+  user.prenom     = document.getElementById('input-prenom').value.trim();
+  user.nom        = document.getElementById('input-nom').value.trim();
+  user.tel        = document.getElementById('input-tel').value.trim();
+  user.pseudo     = newPseudo;
+  user.adresse    = document.getElementById('input-adresse').value.trim();
+  user.codePostal = document.getElementById('input-codePostal').value.trim();
+  user.ville      = document.getElementById('input-ville').value.trim();
+  user.pays       = document.getElementById('input-pays').value.trim();
 
   // Changement de mot de passe (optionnel)
   const newPwd  = document.getElementById('input-new-password').value;
@@ -192,10 +215,17 @@ function renderOrders() {
     <div class="order-item">
       <div class="order-meta">
         <span class="order-ref">${o.ref}</span>
+        ${o.product ? `<span class="order-product">${o.product}${o.qty > 1 ? ' × ' + o.qty : ''}</span>` : ''}
         <span class="order-date">${o.date}</span>
       </div>
       <span class="order-status status-${o.status}">
-        ${o.status === 'livré' ? t('acct.delivered') : t('acct.in_progress')}
+        ${ o.status === 'en-attente-paiement'       ? t('status.waiting_payment')
+         : o.status === 'file-d-attente'            ? t('status.queue')
+         : o.status === 'en-cours'                  ? t('status.in_progress')
+         : o.status === 'ouvert'                    ? t('status.open')
+         : o.status === 'ouvert-sans-livraison'     ? t('status.open_no_ship')
+         : o.status === 'ouvert-livraison-en-cours' ? t('status.open_shipping')
+         : t('status.delivered') }
       </span>
       <span class="order-total">${o.total}</span>
     </div>

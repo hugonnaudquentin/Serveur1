@@ -19,7 +19,7 @@
         <li><a href="../index.html" data-i18n="nav.home">Accueil</a></li>
         <li><a href="catalogue.html" data-i18n="nav.catalogue">Catalogue</a></li>
         <li><a href="live.html" data-i18n="nav.lives">Lives</a></li>
-        <li><a href="panier.html"><span data-i18n="nav.cart">Panier</span> <span class="cart-count">0</span></a></li>
+        <li><a href="mescommandes.html" data-i18n="nav.cart">Mes commandes</a></li>
         <li id="nav-login-li"><a href="connexion.html" data-i18n="nav.login">Se connecter</a></li>
         <li id="nav-account-li" style="display:none"><a href="compte.html" class="active" data-i18n="nav.account">Mon compte</a></li>
       </ul>
@@ -48,6 +48,11 @@
     <div class="compte-section">
       <h2 data-i18n="acct.h2.info">👤 Informations personnelles</h2>
       <div class="form-grid">
+        <div class="form-group form-group--full">
+          <label data-i18n="acct.pseudo">Pseudo</label>
+          <input type="text" id="input-pseudo" data-i18n-ph="acct.pseudo.ph" placeholder="Votre pseudo" readonly />
+          <small class="form-hint" data-i18n="acct.pseudo.hint">Affiché dans le chat des lives</small>
+        </div>
         <div class="form-group">
           <label data-i18n="acct.firstname">Prénom</label>
           <input type="text" id="input-prenom" data-i18n-ph="acct.fn.ph" placeholder="Votre prénom" readonly />
@@ -65,9 +70,20 @@
           <input type="tel" id="input-tel" data-i18n-ph="acct.tel.ph" placeholder="+33 6 00 00 00 00" readonly />
         </div>
         <div class="form-group form-group--full">
-          <label data-i18n="acct.pseudo">Pseudo</label>
-          <input type="text" id="input-pseudo" data-i18n-ph="acct.pseudo.ph" placeholder="Votre pseudo" readonly />
-          <small class="form-hint" data-i18n="acct.pseudo.hint">Affiché dans le chat des lives</small>
+          <label data-i18n="acct.address">Adresse</label>
+          <input type="text" id="input-adresse" data-i18n-ph="acct.address.ph" placeholder="Numéro et nom de rue" readonly />
+        </div>
+        <div class="form-group">
+          <label data-i18n="acct.postal">Code postal</label>
+          <input type="text" id="input-codePostal" data-i18n-ph="acct.postal.ph" placeholder="75000" readonly />
+        </div>
+        <div class="form-group">
+          <label data-i18n="acct.city">Ville</label>
+          <input type="text" id="input-ville" data-i18n-ph="acct.city.ph" placeholder="Paris" readonly />
+        </div>
+        <div class="form-group form-group--full">
+          <label data-i18n="acct.country">Pays</label>
+          <input type="text" id="input-pays" data-i18n-ph="acct.country.ph" placeholder="France" readonly />
         </div>
       </div>
       <div class="form-actions">
@@ -91,12 +107,6 @@
         </div>
       </div>
       <p class="form-hint" id="password-error" style="color:var(--accent);display:none"></p>
-    </div>
-
-    <!-- HISTORIQUE COMMANDES -->
-    <div class="compte-section">
-      <h2 data-i18n="acct.h2.orders">📦 Mes commandes</h2>
-      <div id="orders-container"></div>
     </div>
 
     <!-- DÉCONNEXION -->

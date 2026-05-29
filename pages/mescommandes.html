@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mes commandes — LiveShop</title>
+  <link rel="stylesheet" href="../css/reset.css" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/mescommandes.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="../index.html" class="logo">Live<span>Shop</span></a>
+      <ul class="nav-links">
+        <li><a href="../index.html" data-i18n="nav.home">Accueil</a></li>
+        <li><a href="catalogue.html" data-i18n="nav.catalogue">Catalogue</a></li>
+        <li><a href="live.html" data-i18n="nav.lives">Lives</a></li>
+        <li><a href="mescommandes.html" class="active" data-i18n="nav.cart">Mes commandes</a></li>
+        <li id="nav-login-li"><a href="connexion.html" data-i18n="nav.login">Se connecter</a></li>
+        <li id="nav-account-li" style="display:none"><a href="compte.html" data-i18n="nav.account">Mon compte</a></li>
+      </ul>
+      <span class="nav-welcome" id="nav-welcome"></span>
+      <div class="lang-flags">
+        <button class="flag-btn" id="flag-fr" onclick="setLang('fr')" title="Français"><span class="flag-icon flag-fr-icon"></span></button>
+        <button class="flag-btn" id="flag-en" onclick="setLang('en')" title="English"><span class="flag-icon flag-us-icon"></span></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="mc-layout">
+
+    <div class="mc-header">
+      <h1 class="mc-title" data-i18n="nav.cart">Mes commandes</h1>
+      <a href="live.html" class="btn-primary mc-cta">🔴 Rejoindre un live</a>
+    </div>
+
+    <!-- Filtres statut -->
+    <div class="mc-filters">
+      <button class="mc-filter-btn active" onclick="filterOrders('all',                        this)" data-i18n="mc.filter.all">Toutes</button>
+      <button class="mc-filter-btn"        onclick="filterOrders('en-attente-paiement',      this)" data-i18n="status.waiting_payment">⏳ En attente de paiement</button>
+      <button class="mc-filter-btn"        onclick="filterOrders('file-d-attente',           this)" data-i18n="status.queue">🔢 File d'attente</button>
+      <button class="mc-filter-btn"        onclick="filterOrders('en-cours',                 this)" data-i18n="status.in_progress">⟳ En cours</button>
+      <button class="mc-filter-btn"        onclick="filterOrders('ouvert',                   this)" data-i18n="status.open">🎴 Ouvert</button>
+      <button class="mc-filter-btn"        onclick="filterOrders('ouvert-sans-livraison',    this)" data-i18n="status.open_no_ship">📦 Ouvert / Pas de livraison</button>
+      <button class="mc-filter-btn"        onclick="filterOrders('ouvert-livraison-en-cours',this)" data-i18n="status.open_shipping">🚚 Ouvert / Livraison en cours</button>
+      <button class="mc-filter-btn"        onclick="filterOrders('livré',                   this)" data-i18n="status.delivered">✓ Livré</button>
+    </div>
+
+    <!-- Liste des commandes -->
+    <div class="mc-list" id="mc-list"></div>
+
+  </div>
+
+  <script src="../js/i18n.js"></script>
+  <script src="../js/data.js"></script>
+  <script src="../js/mescommandes.js"></script>
+</body>
+</html>
