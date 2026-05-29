@@ -155,11 +155,48 @@ function saveCart() {
   localStorage.setItem('ls_cart', JSON.stringify(cart));
 }
 
+// ── TOP OUVERTURES (carousel live) ───────────────────────────────────────
+const TOP_OPENINGS = [
+  { rank: 1,  name: "Dracaufeu ex Full Art",     game: "Pokémon",   rarity: "★★★", value: "289 €", emoji: "🔥", color: "#ff6b35" },
+  { rank: 2,  name: "Pikachu Illustrateur",      game: "Pokémon",   rarity: "★★★", value: "450 €", emoji: "⚡", color: "#ffcc02" },
+  { rank: 3,  name: "Luffy Alternate Art SR",    game: "One Piece", rarity: "★★★", value: "195 €", emoji: "👑", color: "#ef4444" },
+  { rank: 4,  name: "Mox Diamond",               game: "Magic",     rarity: "★★★", value: "340 €", emoji: "💎", color: "#a855f7" },
+  { rank: 5,  name: "Mewtwo ex SAR",             game: "Pokémon",   rarity: "★★",  value: "98 €",  emoji: "🌀", color: "#818cf8" },
+  { rank: 6,  name: "Shanks Leader Full Art",    game: "One Piece", rarity: "★★",  value: "125 €", emoji: "⚔️", color: "#ef4444" },
+  { rank: 7,  name: "Liliana of the Veil",       game: "Magic",     rarity: "★★",  value: "85 €",  emoji: "🖤", color: "#a855f7" },
+  { rank: 8,  name: "Eevee SAR 151",             game: "Pokémon",   rarity: "★★",  value: "74 €",  emoji: "🦊", color: "#f97316" },
+  { rank: 9,  name: "Nami Full Art OP-09",       game: "One Piece", rarity: "★★",  value: "68 €",  emoji: "🗺️", color: "#ef4444" },
+  { rank: 10, name: "Force of Will",             game: "Magic",     rarity: "★★",  value: "112 €", emoji: "💫", color: "#a855f7" },
+];
+
+const CART_MAX_QTY = 5;
+
+/**
+ * Retourne : 'ok' | 'max' | 'conflict'
+ * - 'ok'       : ajout réussi
+ * - 'max'      : quantité max (5) atteinte
+ * - 'conflict' : un produit différent est déjà dans le panier
+ */
 function addToCart(productId, lang = 'FR') {
   const product = PRODUCTS.find(p => p.id === productId);
-  if (!product) return;
-  // FR et EN sont des articles distincts dans le panier
+  if (!product || product.hidden) return 'ok';
+
+  // Règle 2 : un seul type de produit par commande
+  if (cart.length > 0) {
+    const first = cart[0];
+    if (first.id !== productId || first.lang !== lang) {
+      return 'conflict';
+    }
+  }
+
   const existing = cart.find(i => i.id === productId && i.lang === lang);
+
+  // Règle 1 : max 5 unités
+  const currentQty = existing ? existing.qty : 0;
+  if (currentQty >= CART_MAX_QTY) {
+    return 'max';
+  }
+
   if (existing) {
     existing.qty += 1;
   } else {
@@ -167,6 +204,7 @@ function addToCart(productId, lang = 'FR') {
   }
   saveCart();
   updateCartBadge();
+  return 'ok';
 }
 
 function updateCartBadge() {

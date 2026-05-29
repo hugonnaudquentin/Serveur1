@@ -195,12 +195,30 @@
 .order-item:last-child { border-bottom: none; }
 .order-meta { display: flex; flex-direction: column; gap: 3px; }
 .order-ref { font-size: 13px; font-weight: 500; }
+.order-product { font-size: 13px; color: var(--text); }
 .order-date { font-size: 12px; color: var(--text-muted); }
 .order-status {
   font-size: 11px;
   font-weight: 600;
   padding: 4px 10px;
   border-radius: 20px;
+}
+.status-file-d-attente {
+  background: rgba(168,85,247,0.1);
+  color: #c084fc;
+  border: 1px solid rgba(168,85,247,0.2);
+}
+.status-en-attente-paiement {
+  background: rgba(251,113,133,0.1);
+  color: #fb7185;
+  border: 1px solid rgba(251,113,133,0.2);
+}
+.status-ouvert,
+.status-ouvert-sans-livraison,
+.status-ouvert-livraison-en-cours {
+  background: rgba(96,165,250,0.1);
+  color: #60a5fa;
+  border: 1px solid rgba(96,165,250,0.2);
 }
 .status-livré {
   background: rgba(74,222,128,0.1);

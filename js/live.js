@@ -2,6 +2,18 @@
 //  LIVESHOP — live.js  (3 lives indépendants)
 // =============================================
 
+// ── File d'attente par jeu ───────────────────────────────────────────────
+const WAITLIST_DATA = {
+  'Pokémon':   [],
+  'One Piece': [],
+  'Magic':     [],
+};
+
+
+// État de la file par live (clé : liveId — un live = une catégorie)
+const WAITLIST_STATE = {};
+LIVES.forEach(l => { WAITLIST_STATE[l.id] = [...WAITLIST_DATA[l.category]]; });
+
 // ── Messages de chat par jeu ─────────────────────────────────────────────
 const CHAT_DATA = {
   'Pokémon': {
@@ -89,7 +101,23 @@ document.addEventListener('DOMContentLoaded', () => {
   startViewerFluctuation();
   startAutoChats();
 
+  // Aligner la hauteur du panel waitlist sur la vidéo
+  requestAnimationFrame(matchWaitlistHeight);
+  window.addEventListener('resize', matchWaitlistHeight);
+
   document.getElementById('play-btn').addEventListener('click', togglePlay);
+  document.getElementById('order-modal-overlay').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeOrderModal();
+  });
+  document.getElementById('register-modal-overlay').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeLiveModal('register-modal-overlay');
+  });
+  document.getElementById('profile-modal-overlay').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeLiveModal('profile-modal-overlay');
+  });
+  document.getElementById('delivery-modal-overlay').addEventListener('click', e => {
+    if (e.target === e.currentTarget) answerDelivery(false);
+  });
   document.getElementById('send-btn').addEventListener('click', sendMessage);
   document.getElementById('chat-input').addEventListener('keydown', e => {
     if (e.key === 'Enter') sendMessage();
@@ -162,10 +190,16 @@ function switchLive(id) {
   }
 
   // Produits filtrés par jeu
-  const gameProducts = PRODUCTS.filter(p => p.category === live.category);
+  const gameProducts = PRODUCTS.filter(p => p.category === live.category && !p.hidden);
   currentProduct = gameProducts[0] || PRODUCTS[0];
   renderLiveProducts(gameProducts);
   updateBuyPanel(currentProduct);
+
+  // File d'attente filtrée par jeu
+  renderWaitlist(id);
+
+  // Carousel filtré par jeu
+  renderCarousel(live.category);
 
   // Chat du live
   renderChat(state.chat);
@@ -217,23 +251,394 @@ function updateBuyPanel(p) {
 
 // ── Quantité + ajout panier ───────────────────────────────────────────────
 function changeQty(delta) {
-  qty = Math.max(1, Math.min(10, qty + delta));
+  qty = Math.max(1, Math.min(CART_MAX_QTY, qty + delta));
   document.getElementById('qty-val').textContent = qty;
 }
 
 function addCurrentToCart() {
   if (!currentProduct) return;
-  for (let i = 0; i < qty; i++) addToCart(currentProduct.id, currentLang);
+  checkAuthBeforeOrder();
+}
+
+// ── Auth & profil avant commande ─────────────────────────────────────────
+function checkAuthBeforeOrder() {
+  const email = localStorage.getItem('ls_current_email');
+  if (!email) { openLiveRegisterModal(); return; }
+
+  const users = JSON.parse(localStorage.getItem('ls_users') || '[]');
+  const user  = users.find(u => u.email === email);
+  if (!user)  { openLiveRegisterModal(); return; }
+
+  const missing = [];
+  if (!user.nom?.trim())        missing.push({ key: 'nom',        label: 'Nom',          type: 'text' });
+  if (!user.prenom?.trim())     missing.push({ key: 'prenom',     label: 'Prénom',       type: 'text' });
+  if (!user.pseudo?.trim())     missing.push({ key: 'pseudo',     label: 'Pseudo',       type: 'text' });
+  if (!user.adresse?.trim())    missing.push({ key: 'adresse',    label: 'Adresse',      type: 'text' });
+  if (!user.codePostal?.trim()) missing.push({ key: 'codePostal', label: 'Code postal',  type: 'text' });
+  if (!user.ville?.trim())      missing.push({ key: 'ville',      label: 'Ville',        type: 'text' });
+  if (!user.pays?.trim())       missing.push({ key: 'pays',       label: 'Pays',         type: 'text' });
+
+  if (missing.length > 0) { openLiveProfileModal(missing); return; }
+  openOrderModal();
+}
+
+function openLiveRegisterModal() {
+  document.getElementById('reg-email').value       = '';
+  document.getElementById('reg-password').value    = '';
+  document.getElementById('reg-error').textContent = '';
+  document.getElementById('register-modal-overlay').classList.add('open');
+}
+
+function closeLiveModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.remove('open');
+}
+
+function submitLiveRegister() {
+  const email    = document.getElementById('reg-email').value.trim();
+  const password = document.getElementById('reg-password').value;
+  const errEl    = document.getElementById('reg-error');
+
+  if (!email || !password) {
+    errEl.textContent = 'Veuillez remplir tous les champs.';
+    return;
+  }
+  if (password.length < 6) {
+    errEl.textContent = 'Le mot de passe doit contenir au moins 6 caractères.';
+    return;
+  }
+
+  const users = JSON.parse(localStorage.getItem('ls_users') || '[]');
+  if (users.find(u => u.email === email)) {
+    errEl.textContent = 'Un compte avec cet e-mail existe déjà.';
+    return;
+  }
+
+  const newUser = {
+    email,
+    password,
+    pseudo:     '',
+    prenom:     '',
+    nom:        '',
+    tel:        '',
+    adresse:    '',
+    codePostal: '',
+    ville:      '',
+    pays:       '',
+    createdAt:  new Date().toISOString(),
+  };
+  users.push(newUser);
+  localStorage.setItem('ls_users', JSON.stringify(users));
+  localStorage.setItem('ls_current_email', email);
+
+  closeLiveModal('register-modal-overlay');
+  updateNavWelcome();
+  updateNavAuth();
+
+  // Enchaîne sur la vérification du profil
+  checkAuthBeforeOrder();
+}
+
+function openLiveProfileModal(missingFields) {
+  const container = document.getElementById('profile-modal-fields');
+  container.innerHTML = missingFields.map(f => `
+    <div class="auth-field" style="margin-top:12px">
+      <label>${f.label}</label>
+      <input type="${f.type}" id="pf-${f.key}" placeholder="${f.label}" />
+    </div>
+  `).join('');
+  document.getElementById('profile-error').textContent = '';
+  // Mémorise la liste des champs manquants sur l'overlay
+  document.getElementById('profile-modal-overlay').dataset.fields = JSON.stringify(missingFields);
+  document.getElementById('profile-modal-overlay').classList.add('open');
+}
+
+function submitLiveProfile() {
+  const overlay       = document.getElementById('profile-modal-overlay');
+  const missingFields = JSON.parse(overlay.dataset.fields || '[]');
+  const errEl         = document.getElementById('profile-error');
+
+  // Validation : tous les champs doivent être renseignés
+  for (const f of missingFields) {
+    const val = (document.getElementById('pf-' + f.key)?.value || '').trim();
+    if (!val) {
+      errEl.textContent = 'Veuillez renseigner votre ' + f.label.toLowerCase() + '.';
+      return;
+    }
+  }
+
+  // Vérification unicité du pseudo
+  const pseudoInput = document.getElementById('pf-pseudo');
+  if (pseudoInput) {
+    const newPseudo = pseudoInput.value.trim();
+    const email     = localStorage.getItem('ls_current_email');
+    const allUsers  = JSON.parse(localStorage.getItem('ls_users') || '[]');
+    const taken     = allUsers.some(u => u.email !== email && u.pseudo?.toLowerCase() === newPseudo.toLowerCase());
+    if (taken) {
+      errEl.textContent = 'Ce pseudo est déjà utilisé par un autre membre.';
+      pseudoInput.focus();
+      return;
+    }
+  }
+
+  // Sauvegarde dans le profil utilisateur
+  const email = localStorage.getItem('ls_current_email');
+  const users = JSON.parse(localStorage.getItem('ls_users') || '[]');
+  const idx   = users.findIndex(u => u.email === email);
+  if (idx === -1) { errEl.textContent = 'Erreur : utilisateur introuvable.'; return; }
+
+  for (const f of missingFields) {
+    users[idx][f.key] = document.getElementById('pf-' + f.key).value.trim();
+  }
+  localStorage.setItem('ls_users', JSON.stringify(users));
+
+  // Met à jour le pseudo dans la navbar si nouvellement défini
+  updateNavWelcome();
+
+  closeLiveModal('profile-modal-overlay');
+  openOrderModal();
+}
+
+// ── Modal de confirmation ─────────────────────────────────────────────────
+function openOrderModal() {
+  const p    = currentProduct;
+  const fmt  = v => v.toFixed(2).replace('.', ',') + ' €';
+  const lang = currentLang;
+
+  document.getElementById('modal-img').innerHTML        = imgOrEmoji(p);
+  document.getElementById('modal-name').textContent     = p.name;
+  document.getElementById('modal-lang').textContent     = lang === 'FR' ? '🇫🇷 Cartes françaises' : '🇬🇧 Cartes anglaises';
+  document.getElementById('modal-qty').textContent      = qty;
+  document.getElementById('modal-unit-price').textContent = fmt(p.price);
+  document.getElementById('modal-total').textContent    = fmt(p.price * qty);
+  document.getElementById('modal-error').textContent    = '';
+
+  document.getElementById('order-modal-overlay').classList.add('open');
+}
+
+function closeOrderModal() {
+  document.getElementById('order-modal-overlay').classList.remove('open');
+}
+
+// ── Processeur séquentiel de la file d'attente ───────────────────────────
+const _queueBusy = {}; // liveId → true si une commande est en cours de traitement
+
+function tryProcessNext(liveId) {
+  if (_queueBusy[liveId]) return; // une commande est déjà en traitement
+
+  // Première commande en attente, triée par ref croissante (uniquement les vraies commandes avec ref)
+  const next = (WAITLIST_STATE[liveId] || [])
+    .filter(o => o.status === 'file-d-attente' && o.ref)
+    .sort((a, b) => {
+      return (parseInt((a.ref || '').replace(/\D/g, ''), 10) || 0)
+           - (parseInt((b.ref || '').replace(/\D/g, ''), 10) || 0);
+    })[0];
+
+  if (!next) return; // file vide
+
+  _queueBusy[liveId] = true;
+
+  // → "en-cours" dans localStorage (la commande reste visible dans la file d'attente pendant ce temps)
+  const stored1 = JSON.parse(localStorage.getItem('ls_orders') || '[]');
+  const idx1    = stored1.findIndex(o => o.ref === next.ref);
+  if (idx1 !== -1) { stored1[idx1].status = 'en-cours'; localStorage.setItem('ls_orders', JSON.stringify(stored1)); }
+
+  // → "ouvert" après 10 s : retire de la file, libère le verrou, traite la suivante
+  const capturedRef = next.ref;
+  setTimeout(() => {
+    const stored2 = JSON.parse(localStorage.getItem('ls_orders') || '[]');
+    const idx2    = stored2.findIndex(o => o.ref === capturedRef);
+    if (idx2 !== -1) { stored2[idx2].status = 'ouvert'; localStorage.setItem('ls_orders', JSON.stringify(stored2)); }
+
+    // Retire de la file maintenant que la commande est traitée
+    WAITLIST_STATE[liveId] = WAITLIST_STATE[liveId].filter(o => o.ref !== capturedRef);
+    if (currentLiveId === liveId) renderWaitlist(liveId);
+
+    openDeliveryModal(capturedRef);
+
+    _queueBusy[liveId] = false;
+    tryProcessNext(liveId); // commande suivante
+  }, 10000);
+}
+
+function confirmOrder() {
+  const user = getCurrentUser();
+  if (!user) { document.getElementById('modal-error').textContent = 'Erreur : utilisateur introuvable.'; return; }
+
+  const p         = currentProduct;
+  const now       = new Date();
+  const date      = now.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  const langLabel = currentLang === 'FR' ? 'Cartes françaises' : 'Cartes anglaises';
+  const unitPrice = p.price.toFixed(2).replace('.', ',') + ' €';
+  const live      = LIVES.find(l => l.id === currentLiveId);
+
+  const orders = JSON.parse(localStorage.getItem('ls_orders') || '[]');
+
+  // Une commande par unité
+  for (let i = 0; i < qty; i++) {
+    const nextNum        = (parseInt(localStorage.getItem('ls_order_counter') || '0', 10) + 1);
+    localStorage.setItem('ls_order_counter', String(nextNum));
+    const ref            = '#LS-' + String(nextNum).padStart(5, '0');
+    const capturedRef    = ref;
+    const capturedLiveId = currentLiveId;
+
+    // 1. Création avec statut "en attente de paiement"
+    orders.unshift({
+      ref,
+      date,
+      product:    p.name,
+      lang:       langLabel,
+      qty:        1,
+      unitPrice,
+      total:      unitPrice,
+      status:     'en-attente-paiement',
+      liveId:     currentLiveId,
+      userEmail:  user.email,
+      userPseudo: user.pseudo || '',
+    });
+
+    // 2. Après 5 s → "file-d-attente" + entrée dans le panel + déclenchement du processeur
+    setTimeout(() => {
+      const s1 = JSON.parse(localStorage.getItem('ls_orders') || '[]');
+      const i1 = s1.findIndex(o => o.ref === capturedRef);
+      if (i1 !== -1) { s1[i1].status = 'file-d-attente'; localStorage.setItem('ls_orders', JSON.stringify(s1)); }
+      if (live) {
+        WAITLIST_STATE[capturedLiveId].unshift({
+          user:    user.pseudo || user.email,
+          product: p.name,
+          qty:     1,
+          ago:     'à l\'instant',
+          status:  'file-d-attente',
+          ref:     capturedRef,
+        });
+        if (currentLiveId === capturedLiveId) renderWaitlist(capturedLiveId);
+      }
+      tryProcessNext(capturedLiveId);
+    }, 5000);
+  }
+
+  localStorage.setItem('ls_orders', JSON.stringify(orders));
+
+  closeOrderModal();
+
+  // Feedback sur le bouton
   const btn = document.querySelector('.buy-panel .btn-primary');
-  const orig = t('live.add');
-  btn.textContent      = t('live.added');
-  btn.style.background = '#1D9E75';
-  setTimeout(() => { btn.textContent = orig; btn.style.background = ''; }, 1500);
+  if (btn) {
+    btn.textContent      = t('order.confirmed');
+    btn.style.background = '#1D9E75';
+    setTimeout(() => { btn.textContent = t('live.add'); btn.style.background = ''; }, 2500);
+  }
 }
 
 /** Sélecteur de langue du booster via la liste déroulante */
 function setLiveLangSelect(value) {
   currentLang = value;
+}
+
+// ── Alignement hauteur waitlist = vidéo ──────────────────────────────────
+function matchWaitlistHeight() {
+  const screen  = document.getElementById('player-screen');
+  const panel   = document.querySelector('.waitlist-panel');
+  if (!screen || !panel) return;
+  panel.style.height = screen.offsetHeight + 'px';
+}
+
+// ── File d'attente ────────────────────────────────────────────────────────
+function renderWaitlist(liveId) {
+  const body  = document.getElementById('waitlist-body');
+  const count = document.getElementById('waitlist-count');
+  if (!body) return;
+
+  const orders = (WAITLIST_STATE[liveId] || [])
+    .filter(o => o.status === 'file-d-attente')
+    .sort((a, b) => {
+      const numA = parseInt((a.ref || '').replace(/\D/g, ''), 10) || 0;
+      const numB = parseInt((b.ref || '').replace(/\D/g, ''), 10) || 0;
+      return numA - numB;
+    });
+  const word   = orders.length > 1 ? t('waitlist.orders') : t('waitlist.order');
+  if (count) count.textContent = orders.length + ' ' + word;
+
+  if (!orders.length) {
+    body.innerHTML = '<p class="waitlist-empty">' + t('waitlist.empty') + '</p>';
+    return;
+  }
+
+  body.innerHTML = orders.map((o, i) => `
+    <div class="waitlist-item">
+      <span class="wl-position${i === 0 ? ' wl-position--next' : ''}">${i === 0 ? t('waitlist.next') : i + 1}</span>
+      <div class="wl-info">
+        <p class="wl-user">${o.user}</p>
+        <p class="wl-product">${o.product}</p>
+      </div>
+    </div>
+  `).join('');
+}
+
+
+// ── Carousel Top Ouvertures ───────────────────────────────────────────────
+let _carouselOffset  = 0;
+let _carouselPaused  = false;
+let _carouselHalfW   = 0;
+let _carouselRunning = false;
+
+function renderCarousel(category) {
+  const track = document.getElementById('carousel-track');
+  if (!track) return;
+
+  // Filtrer les cartes selon la catégorie du live actif
+  const filtered = TOP_OPENINGS.filter(c => c.game === category);
+
+  // Dupliquer suffisamment pour un défilement fluide (min 10 items visibles)
+  const repeat   = Math.ceil(10 / filtered.length) + 1;
+  const allCards = Array.from({ length: repeat }, () => filtered).flat();
+
+  const cardHTML = allCards.map((c, i) => `
+    <div class="opening-card">
+      <div class="opening-img" style="background:${c.color}11">
+        <span>${c.emoji}</span>
+      </div>
+      <div class="opening-body">
+        <div class="opening-rank-row">
+          <span class="opening-rank">#${c.rank}</span>
+          <span class="opening-value" style="color:${c.color}">${c.value}</span>
+        </div>
+        <p class="opening-name">${c.name}</p>
+        <span class="opening-game" style="color:${c.color}">${c.game} · ${c.rarity}</span>
+      </div>
+    </div>
+  `).join('');
+
+  // Duplication ×2 pour boucle infinie sans saut
+  track.innerHTML = cardHTML + cardHTML;
+  _carouselOffset = 0;
+
+  // Pause au survol (une seule fois)
+  const wrap = track.closest('.carousel-wrap');
+  if (wrap && !wrap.dataset.hoverBound) {
+    wrap.dataset.hoverBound = '1';
+    wrap.addEventListener('mouseenter', () => { _carouselPaused = true;  });
+    wrap.addEventListener('mouseleave', () => { _carouselPaused = false; });
+  }
+
+  // Mesure la largeur réelle après rendu et démarre l'animation une seule fois
+  requestAnimationFrame(() => {
+    _carouselHalfW = track.scrollWidth / 2;
+    if (!_carouselRunning) {
+      _carouselRunning = true;
+      _animateCarousel();
+    }
+  });
+}
+
+function _animateCarousel() {
+  if (!_carouselPaused) {
+    _carouselOffset += 0.6; // vitesse en pixels/frame
+    if (_carouselOffset >= _carouselHalfW) _carouselOffset = 0;
+    const track = document.getElementById('carousel-track');
+    if (track) track.style.transform = `translateX(-${_carouselOffset}px)`;
+  }
+  requestAnimationFrame(_animateCarousel);
 }
 
 // ── Chat ──────────────────────────────────────────────────────────────────
@@ -300,6 +705,68 @@ function startViewerFluctuation() {
       }
     }, 2000 + live.id * 370); // décalages différents
   });
+}
+
+// ── Modal livraison ───────────────────────────────────────────────────────
+let _deliveryTimerInterval  = null;
+let _deliveryOrderRef       = null;
+const DELIVERY_DURATION     = 20;
+const DELIVERY_CIRCUMFERENCE = 100;
+
+function openDeliveryModal(ref) {
+  _deliveryOrderRef = ref;
+  let remaining = DELIVERY_DURATION;
+
+  const countEl = document.getElementById('delivery-timer-count');
+  const fillEl  = document.getElementById('delivery-timer-fill');
+  const refEl   = document.getElementById('delivery-ref');
+
+  if (refEl) refEl.textContent  = t('delivery.order') + ' ' + ref;
+  countEl.textContent           = remaining;
+  fillEl.style.transition       = 'none';
+  fillEl.style.strokeDashoffset = 0;
+  document.getElementById('delivery-modal-overlay').classList.add('open');
+
+  clearInterval(_deliveryTimerInterval);
+  _deliveryTimerInterval = setInterval(() => {
+    remaining--;
+    countEl.textContent           = remaining;
+    fillEl.style.transition       = 'stroke-dashoffset 1s linear';
+    fillEl.style.strokeDashoffset = DELIVERY_CIRCUMFERENCE * (1 - remaining / DELIVERY_DURATION);
+    if (remaining <= 0) answerDelivery(false);
+  }, 1000);
+}
+
+function answerDelivery(wantsDelivery) {
+  clearInterval(_deliveryTimerInterval);
+  _deliveryTimerInterval = null;
+
+  const newStatus   = wantsDelivery ? 'ouvert-livraison-en-cours' : 'ouvert-sans-livraison';
+  const capturedRef = _deliveryOrderRef;
+
+  if (capturedRef) {
+    const orders = JSON.parse(localStorage.getItem('ls_orders') || '[]');
+    const idx    = orders.findIndex(o => o.ref === capturedRef);
+    if (idx !== -1) {
+      orders[idx].status = newStatus;
+      localStorage.setItem('ls_orders', JSON.stringify(orders));
+    }
+
+    // Si livraison choisie → passage à "livré" après 30 secondes
+    if (wantsDelivery) {
+      setTimeout(() => {
+        const stored = JSON.parse(localStorage.getItem('ls_orders') || '[]');
+        const i      = stored.findIndex(o => o.ref === capturedRef);
+        if (i !== -1) {
+          stored[i].status = 'livré';
+          localStorage.setItem('ls_orders', JSON.stringify(stored));
+        }
+      }, 10000);
+    }
+  }
+
+  document.getElementById('delivery-modal-overlay').classList.remove('open');
+  _deliveryOrderRef = null;
 }
 
 // ── Lecteur (état indépendant par live) ──────────────────────────────────

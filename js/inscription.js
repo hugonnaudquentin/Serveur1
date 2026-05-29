@@ -55,15 +55,25 @@ function handleRegister(e) {
     return;
   }
 
+  if (users.some(u => u.pseudo?.toLowerCase() === pseudo.toLowerCase())) {
+    showError('Ce pseudo est déjà utilisé par un autre membre.');
+    document.getElementById('input-pseudo').focus();
+    return;
+  }
+
   // Création du compte
   const newUser = {
     email,
     password,
     pseudo,
-    prenom: '',
-    nom: '',
-    tel: '',
-    createdAt: new Date().toISOString(),
+    prenom:     '',
+    nom:        '',
+    tel:        '',
+    adresse:    '',
+    codePostal: '',
+    ville:      '',
+    pays:       '',
+    createdAt:  new Date().toISOString(),
   };
   users.push(newUser);
   localStorage.setItem('ls_users', JSON.stringify(users));

@@ -5,7 +5,7 @@
 const LANG = {
   fr: {
     'nav.home': 'Accueil', 'nav.catalogue': 'Catalogue', 'nav.lives': 'Lives',
-    'nav.cart': 'Panier', 'nav.account': 'Mon compte', 'nav.login': 'Se connecter',
+    'nav.cart': 'Mes commandes', 'nav.account': 'Mon compte', 'nav.login': 'Se connecter',
 
     'hero.tag': '🔴 3 lives en ce moment', 'hero.line1': 'Le shopping',
     'hero.em': 'vivant',
@@ -25,8 +25,8 @@ const LANG = {
 
     'live.products': 'Produits présentés', 'live.chat': '💬 Chat en direct',
     'live.chat.ph': 'Votre message...', 'live.buy': 'Achat',
-    'live.size': 'Taille', 'live.qty': 'Qté', 'live.add': 'Ajouter au panier',
-    'live.added': '✓ Ajouté !', 'live.cartbtn': '+ Panier',
+    'live.size': 'Taille', 'live.qty': 'Qté', 'live.add': 'Acheter',
+    'live.added': '✓ Acheté !', 'live.cartbtn': 'Acheter',
     'live.lang.fr': 'Cartes françaises', 'live.lang.en': 'Cartes anglaises',
 
     'cart.title': 'Mon Panier', 'cart.summary': 'Récapitulatif',
@@ -49,14 +49,48 @@ const LANG = {
     'acct.confirm_logout': 'Se déconnecter et effacer vos informations locales ?',
     'acct.pseudo': 'Pseudo', 'acct.pseudo.ph': 'Votre pseudo',
     'acct.pseudo.hint': 'Affiché dans le chat des lives',
+    'acct.address': 'Adresse', 'acct.address.ph': 'Numéro et nom de rue',
+    'acct.postal': 'Code postal', 'acct.postal.ph': '75000',
+    'acct.city': 'Ville', 'acct.city.ph': 'Paris',
+    'acct.country': 'Pays', 'acct.country.ph': 'France',
 
     'nav.welcome': 'Bienvenue',
 
     'footer': '© 2026 LiveShop — Tous droits réservés',
+
+    // Statuts commande
+    'status.waiting_payment': '⏳ En attente de paiement',
+    'status.queue':           '🔢 File d\'attente',
+    'status.in_progress':     '⟳ En cours',
+    'status.open':            '🎴 Ouvert',
+    'status.open_no_ship':    '📦 Ouvert / Pas de livraison',
+    'status.open_shipping':   '🚚 Ouvert / Livraison en cours',
+    'status.delivered':       '✓ Livré',
+
+    // Mes commandes — filtres & état vide
+    'mc.filter.all':    'Toutes',
+    'mc.empty.all':     'Vous n\'avez pas encore de commande.',
+    'mc.empty.filter':  'Aucune commande dans cette catégorie.',
+    'mc.join':          '🔴 Rejoindre un live',
+
+    // Popup livraison
+    'delivery.title':   '📦 Souhaitez-vous être livré ?',
+    'delivery.order':   'Commande',
+    'delivery.yes':     'Oui, me faire livrer',
+    'delivery.no':      'Non',
+
+    // File d'attente
+    'waitlist.next':    'Tu es le prochain !',
+    'waitlist.empty':   'Aucune commande en attente.',
+    'waitlist.order':   'commande',
+    'waitlist.orders':  'commandes',
+
+    // Bouton confirmation commande
+    'order.confirmed':  '✓ Commande confirmée !',
   },
   en: {
     'nav.home': 'Home', 'nav.catalogue': 'Shop', 'nav.lives': 'Lives',
-    'nav.cart': 'Cart', 'nav.account': 'My account', 'nav.login': 'Sign in',
+    'nav.cart': 'My orders', 'nav.account': 'My account', 'nav.login': 'Sign in',
 
     'hero.tag': '🔴 3 live streams now', 'hero.line1': 'Shopping',
     'hero.em': 'alive',
@@ -76,8 +110,8 @@ const LANG = {
 
     'live.products': 'Featured products', 'live.chat': '💬 Live chat',
     'live.chat.ph': 'Your message...', 'live.buy': 'Purchase',
-    'live.size': 'Size', 'live.qty': 'Qty', 'live.add': 'Add to cart',
-    'live.added': '✓ Added!', 'live.cartbtn': '+ Cart',
+    'live.size': 'Size', 'live.qty': 'Qty', 'live.add': 'Buy',
+    'live.added': '✓ Purchased!', 'live.cartbtn': 'Buy',
     'live.lang.fr': 'French cards', 'live.lang.en': 'English cards',
 
     'cart.title': 'My Cart', 'cart.summary': 'Summary',
@@ -100,10 +134,44 @@ const LANG = {
     'acct.confirm_logout': 'Sign out and clear your local data?',
     'acct.pseudo': 'Pseudo', 'acct.pseudo.ph': 'Your pseudo',
     'acct.pseudo.hint': 'Shown in live stream chats',
+    'acct.address': 'Address', 'acct.address.ph': 'Street number and name',
+    'acct.postal': 'Postcode', 'acct.postal.ph': 'SW1A 1AA',
+    'acct.city': 'City', 'acct.city.ph': 'London',
+    'acct.country': 'Country', 'acct.country.ph': 'United Kingdom',
 
     'nav.welcome': 'Welcome',
 
     'footer': '© 2026 LiveShop — All rights reserved',
+
+    // Order statuses
+    'status.waiting_payment': '⏳ Waiting for payment',
+    'status.queue':           '🔢 Queue',
+    'status.in_progress':     '⟳ In progress',
+    'status.open':            '🎴 Open',
+    'status.open_no_ship':    '📦 Open / No delivery',
+    'status.open_shipping':   '🚚 Open / Delivery in progress',
+    'status.delivered':       '✓ Delivered',
+
+    // My orders — filters & empty state
+    'mc.filter.all':    'All',
+    'mc.empty.all':     'You don\'t have any orders yet.',
+    'mc.empty.filter':  'No orders in this category.',
+    'mc.join':          '🔴 Join a live',
+
+    // Delivery popup
+    'delivery.title':   '📦 Do you want delivery?',
+    'delivery.order':   'Order',
+    'delivery.yes':     'Yes, deliver me',
+    'delivery.no':      'No',
+
+    // Waitlist
+    'waitlist.next':    'You\'re next!',
+    'waitlist.empty':   'No pending orders.',
+    'waitlist.order':   'order',
+    'waitlist.orders':  'orders',
+
+    // Order confirmation button
+    'order.confirmed':  '✓ Order confirmed!',
   }
 };
 

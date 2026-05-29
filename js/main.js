@@ -9,6 +9,15 @@ document.addEventListener('DOMContentLoaded', () => {
   renderProducts();
 });
 
+function handleAddToCart(id, card) {
+  const result = addToCart(id, card.dataset.lang);
+  if (result === 'conflict') {
+    alert('Un autre produit est déjà dans votre panier. Finalisez votre commande avant d\'en ajouter un nouveau.');
+  } else if (result === 'max') {
+    alert('Quantité maximum atteinte (5 unités par commande).');
+  }
+}
+
 function setCardLang(btn, lang) {
   const card = btn.closest('.product-card');
   card.dataset.lang = lang;
@@ -43,8 +52,8 @@ function renderLives() {
 function renderProducts() {
   const grid = document.getElementById('products-grid');
   if (!grid) return;
-  grid.innerHTML = PRODUCTS.slice(0, 8).map(p => `
-    <div class="product-card" data-lang="FR" onclick="addToCart(${p.id}, this.dataset.lang)">
+  grid.innerHTML = PRODUCTS.filter(p => !p.hidden).slice(0, 8).map(p => `
+    <div class="product-card" data-lang="FR" onclick="handleAddToCart(${p.id}, this)">
       <div class="product-img">${imgOrEmoji(p)}</div>
       <div class="product-body">
         <h3>${p.name}</h3>
