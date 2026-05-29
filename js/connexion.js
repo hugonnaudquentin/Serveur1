@@ -23,35 +23,39 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('login-form').addEventListener('submit', handleLogin);
 });
 
-function handleLogin(e) {
+async function handleLogin(e) {
   e.preventDefault();
+
   const email    = document.getElementById('input-email').value.trim().toLowerCase();
   const password = document.getElementById('input-password').value;
+  const btn      = document.querySelector('#login-form button[type="submit"]');
 
   if (!email || !password) {
     showError('Veuillez remplir tous les champs.');
     return;
   }
 
-  const users = JSON.parse(localStorage.getItem('ls_users') || '[]');
-  const user  = users.find(u => u.email === email);
+  // Désactive le bouton pendant la requête
+  btn.disabled    = true;
+  btn.textContent = 'Connexion…';
 
-  if (!user) {
-    // Email inconnu → rediriger vers inscription avec l'email pré-rempli
-    window.location.href = 'inscription.html?email=' + encodeURIComponent(email);
-    return;
+  try {
+    await apiLogin(email, password);
+    window.location.href = '../index.html';
+
+  } catch (err) {
+    // Si email inconnu → rediriger vers inscription
+    if (err.message.includes('incorrect')) {
+      showError('Mot de passe incorrect.');
+      document.getElementById('input-password').value = '';
+      document.getElementById('input-password').focus();
+    } else {
+      window.location.href = 'inscription.html?email=' + encodeURIComponent(email);
+    }
+  } finally {
+    btn.disabled    = false;
+    btn.textContent = 'Se connecter';
   }
-
-  if (user.password !== password) {
-    showError('Mot de passe incorrect.');
-    document.getElementById('input-password').value = '';
-    document.getElementById('input-password').focus();
-    return;
-  }
-
-  // Connexion réussie
-  localStorage.setItem('ls_current_email', email);
-  window.location.href = '../index.html';
 }
 
 function showError(msg) {

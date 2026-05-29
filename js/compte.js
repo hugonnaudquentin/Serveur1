@@ -17,7 +17,6 @@ document.addEventListener('DOMContentLoaded', () => {
   applyLang();
   updateCartBadge();
   loadProfile();
-  renderOrders();
 });
 
 // ── Helpers ──────────────────────────────────────────────────────────────
@@ -42,7 +41,36 @@ function saveUser(updatedUser) {
 const PROFILE_FIELDS = ['input-prenom', 'input-nom', 'input-tel', 'input-pseudo', 'input-adresse', 'input-codePostal', 'input-ville', 'input-pays'];
 
 function loadProfile() {
-  const user = getUser();
+  const email = localStorage.getItem('ls_current_email');
+  if (!email) return;
+
+  // Affichage immédiat depuis localStorage (évite l'écran blanc)
+  displayProfile(getUser());
+
+  // Puis charge depuis la BDD et met à jour
+  apiGetUser(email).then(apiUser => {
+    const user = {
+      email:      apiUser.email,
+      pseudo:     apiUser.pseudo      || '',
+      prenom:     apiUser.prenom      || '',
+      nom:        apiUser.nom         || '',
+      tel:        apiUser.tel         || '',
+      adresse:    apiUser.adresse     || '',
+      codePostal: apiUser.code_postal || '',
+      ville:      apiUser.ville       || '',
+      pays:       apiUser.pays        || '',
+    };
+    // Synchronise localStorage avec les données BDD
+    const users = JSON.parse(localStorage.getItem('ls_users') || '[]');
+    const idx   = users.findIndex(u => u.email === email);
+    if (idx !== -1) { users[idx] = { ...users[idx], ...user }; }
+    else            { users.push({ ...user, password: '__api__' }); }
+    localStorage.setItem('ls_users', JSON.stringify(users));
+    displayProfile(user);
+  }).catch(() => displayProfile(getUser()));
+}
+
+function displayProfile(user) {
   if (!user) return;
 
   document.getElementById('input-prenom').value     = user.prenom     || '';
@@ -91,6 +119,21 @@ function lockFields() {
   document.getElementById('btn-save-profile').style.display = 'none';
 }
 
+function enableSecurity() {
+  document.getElementById('security-default').style.display = 'none';
+  document.getElementById('security-fields').style.display  = '';
+  document.getElementById('input-new-password').focus();
+}
+
+function closeSecurity() {
+  document.getElementById('security-default').style.display = '';
+  document.getElementById('security-fields').style.display  = 'none';
+  document.getElementById('input-new-password').value     = '';
+  document.getElementById('input-confirm-password').value = '';
+  const err = document.getElementById('password-error');
+  if (err) err.style.display = 'none';
+}
+
 function enableEdit() {
   // Sauvegarde des valeurs initiales pour détecter les changements
   const originals = {};
@@ -103,9 +146,9 @@ function enableEdit() {
   });
 
   document.getElementById('btn-edit-profile').style.display = 'none';
-  document.getElementById('btn-save-profile').style.display = 'none';
+  document.getElementById('btn-save-profile').style.display = '';
 
-  // Afficher "Enregistrer" dès qu'un champ est modifié
+  // Mettre à jour "Enregistrer" selon les modifications
   PROFILE_FIELDS.forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
@@ -175,6 +218,22 @@ function saveProfile() {
   if (pwdErr) pwdErr.style.display = 'none';
 
   saveUser(user);
+
+  // Sauvegarde en BDD via API
+  apiUpdateUser(user.email, {
+    pseudo:     user.pseudo,
+    prenom:     user.prenom,
+    nom:        user.nom,
+    tel:        user.tel,
+    adresse:    user.adresse,
+    codePostal: user.codePostal,
+    ville:      user.ville,
+    pays:       user.pays,
+  }).then(updatedUser => {
+    // Resynchronise localStorage avec les données BDD
+    saveSession(localStorage.getItem('ls_token'), updatedUser);
+  }).catch(err => console.warn('Profil API:', err));
+
   loadProfile();
   updateNavAuth();
 

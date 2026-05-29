@@ -438,10 +438,11 @@ function tryProcessNext(liveId) {
 
   _queueBusy[liveId] = true;
 
-  // → "en-cours" dans localStorage (la commande reste visible dans la file d'attente pendant ce temps)
+  // → "en-cours" dans localStorage + BDD
   const stored1 = JSON.parse(localStorage.getItem('ls_orders') || '[]');
   const idx1    = stored1.findIndex(o => o.ref === next.ref);
   if (idx1 !== -1) { stored1[idx1].status = 'en-cours'; localStorage.setItem('ls_orders', JSON.stringify(stored1)); }
+  apiUpdateOrderStatus(next.ref, 'en-cours').catch(() => {});
 
   // → "ouvert" après 10 s : retire de la file, libère le verrou, traite la suivante
   const capturedRef = next.ref;
@@ -449,6 +450,7 @@ function tryProcessNext(liveId) {
     const stored2 = JSON.parse(localStorage.getItem('ls_orders') || '[]');
     const idx2    = stored2.findIndex(o => o.ref === capturedRef);
     if (idx2 !== -1) { stored2[idx2].status = 'ouvert'; localStorage.setItem('ls_orders', JSON.stringify(stored2)); }
+    apiUpdateOrderStatus(capturedRef, 'ouvert').catch(() => {});
 
     // Retire de la file maintenant que la commande est traitée
     WAITLIST_STATE[liveId] = WAITLIST_STATE[liveId].filter(o => o.ref !== capturedRef);
@@ -472,8 +474,6 @@ function confirmOrder() {
   const unitPrice = p.price.toFixed(2).replace('.', ',') + ' €';
   const live      = LIVES.find(l => l.id === currentLiveId);
 
-  const orders = JSON.parse(localStorage.getItem('ls_orders') || '[]');
-
   // Une commande par unité
   for (let i = 0; i < qty; i++) {
     const nextNum        = (parseInt(localStorage.getItem('ls_order_counter') || '0', 10) + 1);
@@ -482,8 +482,7 @@ function confirmOrder() {
     const capturedRef    = ref;
     const capturedLiveId = currentLiveId;
 
-    // 1. Création avec statut "en attente de paiement"
-    orders.unshift({
+    const orderData = {
       ref,
       date,
       product:    p.name,
@@ -495,13 +494,20 @@ function confirmOrder() {
       liveId:     currentLiveId,
       userEmail:  user.email,
       userPseudo: user.pseudo || '',
-    });
+    };
+
+    // 1. Création en BDD + localStorage (cache UI)
+    apiCreateOrder(orderData).catch(err => console.warn('API order:', err));
+    const orders = JSON.parse(localStorage.getItem('ls_orders') || '[]');
+    orders.unshift(orderData);
+    localStorage.setItem('ls_orders', JSON.stringify(orders));
 
     // 2. Après 5 s → "file-d-attente" + entrée dans le panel + déclenchement du processeur
     setTimeout(() => {
       const s1 = JSON.parse(localStorage.getItem('ls_orders') || '[]');
       const i1 = s1.findIndex(o => o.ref === capturedRef);
       if (i1 !== -1) { s1[i1].status = 'file-d-attente'; localStorage.setItem('ls_orders', JSON.stringify(s1)); }
+      apiUpdateOrderStatus(capturedRef, 'file-d-attente').catch(() => {});
       if (live) {
         WAITLIST_STATE[capturedLiveId].unshift({
           user:    user.pseudo || user.email,
@@ -516,8 +522,6 @@ function confirmOrder() {
       tryProcessNext(capturedLiveId);
     }, 5000);
   }
-
-  localStorage.setItem('ls_orders', JSON.stringify(orders));
 
   closeOrderModal();
 
@@ -751,8 +755,9 @@ function answerDelivery(wantsDelivery) {
       orders[idx].status = newStatus;
       localStorage.setItem('ls_orders', JSON.stringify(orders));
     }
+    apiUpdateOrderStatus(capturedRef, newStatus).catch(() => {});
 
-    // Si livraison choisie → passage à "livré" après 30 secondes
+    // Si livraison choisie → passage à "livré" après 10 secondes
     if (wantsDelivery) {
       setTimeout(() => {
         const stored = JSON.parse(localStorage.getItem('ls_orders') || '[]');
@@ -761,6 +766,7 @@ function answerDelivery(wantsDelivery) {
           stored[i].status = 'livré';
           localStorage.setItem('ls_orders', JSON.stringify(stored));
         }
+        apiUpdateOrderStatus(capturedRef, 'livré').catch(() => {});
       }, 10000);
     }
   }

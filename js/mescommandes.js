@@ -24,9 +24,31 @@ function filterOrders(status, btn) {
   renderOrders();
 }
 
-function renderOrders() {
+async function renderOrders() {
   const container = document.getElementById('mc-list');
-  let orders = JSON.parse(localStorage.getItem('ls_orders') || '[]');
+  container.innerHTML = '<div class="mc-empty"><div class="mc-empty-icon">⏳</div><p>Chargement…</p></div>';
+
+  let orders = [];
+  try {
+    const email = localStorage.getItem('ls_current_email');
+    if (email) {
+      orders = await apiGetOrders(email);
+      // Normalise les clés API → format UI
+      orders = orders.map(o => ({
+        ref:       o.ref,
+        date:      o.date,
+        product:   o.product,
+        lang:      o.lang,
+        qty:       o.qty,
+        unitPrice: o.unit_price,
+        total:     o.total,
+        status:    o.status,
+      }));
+    }
+  } catch (err) {
+    // Fallback localStorage si API indisponible
+    orders = JSON.parse(localStorage.getItem('ls_orders') || '[]');
+  }
 
   if (_currentFilter !== 'all') {
     orders = orders.filter(o => o.status === _currentFilter);
