@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
-  // Pré-remplir l'email si transmis depuis connexion (email inconnu)
+  // Pré-remplir l'email si transmis depuis connexion
   const params = new URLSearchParams(window.location.search);
   const pre    = params.get('email');
   if (pre) {
@@ -25,15 +25,16 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('register-form').addEventListener('submit', handleRegister);
 });
 
-function handleRegister(e) {
+async function handleRegister(e) {
   e.preventDefault();
 
-  const email   = document.getElementById('input-email').value.trim().toLowerCase();
+  const email    = document.getElementById('input-email').value.trim().toLowerCase();
   const password = document.getElementById('input-password').value;
   const confirm  = document.getElementById('input-confirm').value;
   const pseudo   = document.getElementById('input-pseudo').value.trim();
+  const btn      = document.querySelector('#register-form button[type="submit"]');
 
-  // Validations
+  // Validations locales
   if (!email || !password || !confirm || !pseudo) {
     showError('Veuillez remplir tous les champs obligatoires.');
     return;
@@ -47,39 +48,28 @@ function handleRegister(e) {
     return;
   }
 
-  const users = JSON.parse(localStorage.getItem('ls_users') || '[]');
+  // Désactive le bouton pendant la requête
+  btn.disabled    = true;
+  btn.textContent = 'Création…';
 
-  if (users.find(u => u.email === email)) {
-    showError('Cette adresse e-mail est déjà utilisée. <a href="connexion.html?email=' +
-              encodeURIComponent(email) + '" style="color:#c084fc">Se connecter</a>');
-    return;
+  try {
+    await apiRegister(email, password, pseudo);
+    window.location.href = '../index.html';
+
+  } catch (err) {
+    if (err.message.includes('Email')) {
+      showError('Cette adresse e-mail est déjà utilisée. <a href="connexion.html?email=' +
+                encodeURIComponent(email) + '" style="color:#c084fc">Se connecter</a>');
+    } else if (err.message.includes('Pseudo')) {
+      showError('Ce pseudo est déjà utilisé par un autre membre.');
+      document.getElementById('input-pseudo').focus();
+    } else {
+      showError(err.message);
+    }
+  } finally {
+    btn.disabled    = false;
+    btn.textContent = 'Créer mon compte';
   }
-
-  if (users.some(u => u.pseudo?.toLowerCase() === pseudo.toLowerCase())) {
-    showError('Ce pseudo est déjà utilisé par un autre membre.');
-    document.getElementById('input-pseudo').focus();
-    return;
-  }
-
-  // Création du compte
-  const newUser = {
-    email,
-    password,
-    pseudo,
-    prenom:     '',
-    nom:        '',
-    tel:        '',
-    adresse:    '',
-    codePostal: '',
-    ville:      '',
-    pays:       '',
-    createdAt:  new Date().toISOString(),
-  };
-  users.push(newUser);
-  localStorage.setItem('ls_users', JSON.stringify(users));
-  localStorage.setItem('ls_current_email', email);
-
-  window.location.href = '../index.html';
 }
 
 function showError(html) {
